@@ -1,0 +1,71 @@
+Private-Use-Only License
+
+Copyright (c) 2026 Bobsley1112/LocalMeterLog
+
+Diese Lizenz gewährt jeder natürlichen Person, die eine Kopie dieser
+Software und der zugehörigen Dokumentationsdateien (im Folgenden die
+„Software“) erhält, das nicht ausschließliche, nicht übertragbare Recht,
+die Software ausschließlich für den eigenen **privaten, nicht-kommerziellen
+Gebrauch** zu nutzen, zu kopieren und zu verändern – unter den folgenden
+Bedingungen:
+
+## 1. Erlaubte Nutzung
+
+- Installation und Nutzung der Software für rein private Zwecke
+  (z. B. Erfassung eigener Zählerstände im eigenen Haushalt).
+- Anpassung und Veränderung des Quellcodes für den eigenen privaten
+  Gebrauch.
+- Weitergabe unveränderter oder veränderter Kopien an Dritte, sofern
+  diese die Software ebenfalls ausschließlich privat und nicht-kommerziell
+  nutzen und dieser Lizenztext der Kopie beigefügt bleibt.
+
+## 2. Untersagte Nutzung
+
+Ohne vorherige ausdrückliche schriftliche Zustimmung des
+Urheberrechtsinhabers ist insbesondere **untersagt**:
+
+- jede **kommerzielle Nutzung**, einschließlich Verkauf, Vermietung,
+  Verleasen oder entgeltlicher Bereitstellung der Software oder
+  abgeleiteter Werke;
+- die Nutzung durch oder im Auftrag von **Unternehmen, Behörden, Vereinen
+  oder sonstigen Organisationen** zu deren geschäftlichen, dienstlichen
+  oder betrieblichen Zwecken (auch nicht rein intern, z. B. zur Erfassung
+  betrieblicher Zählerstände);
+- die Einbindung der Software oder von Teilen davon in ein
+  **kommerzielles Produkt oder eine kommerzielle Dienstleistung**
+  (z. B. kostenpflichtige App-Store-Veröffentlichung, SaaS-Angebot,
+  werbefinanzierte Bereitstellung);
+- die **Sublizenzierung** der Software an Dritte zu kommerziellen Zwecken.
+
+## 3. Keine Gewährleistung
+
+DIE SOFTWARE WIRD OHNE JEGLICHE GEWÄHRLEISTUNG, AUSDRÜCKLICH ODER
+STILLSCHWEIGEND, BEREITGESTELLT, EINSCHLIESSLICH, ABER NICHT BESCHRÄNKT
+AUF DIE GEWÄHRLEISTUNG DER MARKTGÄNGIGKEIT, DER EIGNUNG FÜR EINEN
+BESTIMMTEN ZWECK UND DER NICHTVERLETZUNG VON RECHTEN DRITTER. IN KEINEM
+FALL HAFTEN DIE URHEBER FÜR ANSPRÜCHE, SCHÄDEN ODER SONSTIGE
+VERPFLICHTUNGEN, OB AUS VERTRAG, UNERLAUBTER HANDLUNG ODER ANDERWEITIG,
+DIE SICH AUS ODER IN VERBINDUNG MIT DER SOFTWARE ODER DER NUTZUNG ODER
+SONSTIGEN VERWENDUNG DER SOFTWARE ERGEBEN. INSBESONDERE WIRD KEINE
+GEWÄHR FÜR DIE RICHTIGKEIT VON VERBRAUCHS- ODER KOSTENBERECHNUNGEN
+ÜBERNOMMEN.
+
+## 4. Beendigung
+
+Diese Lizenz erlischt automatisch, sobald gegen eine ihrer Bedingungen
+verstoßen wird. Nach Beendigung ist jede weitere Nutzung der Software zu
+unterlassen.
+
+## 5. Kommerzielle Nutzung
+
+Für eine kommerzielle Nutzung, die über diese Lizenz hinausgeht, wenden
+Sie sich bitte an den Urheberrechtsinhaber, um eine gesonderte
+Lizenzvereinbarung zu treffen.
+
+---
+
+*Hinweis: Dies ist keine von der Open Source Initiative (OSI)
+anerkannte Open-Source-Lizenz, da sie die kommerzielle Nutzung
+ausschließt. GitHub zeigt das Repository daher ggf. als „ohne
+Standardlizenz“ an – die hier genannten Bedingungen gelten dennoch
+verbindlich.*

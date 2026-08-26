@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12151a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LocalMeterLog">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>">
+<link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;LocalMeterLog&quot;,&quot;short_name&quot;:&quot;MeterLog&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#12151a&quot;,&quot;theme_color&quot;:&quot;#12151a&quot;}">
+<title>LocalMeterLog</title>
+<style>
+  :root {
+    --bg:#f2f4f7; --card:#ffffff; --text:#1c2430; --muted:#66707f;
+    --line:#e3e7ee; --input:#f5f7fa; --danger:#c0392b;
+    --accent:#e3a800; --accent-soft:rgba(227,168,0,.14);
+    --shadow:0 1px 3px rgba(15,23,42,.08);
+  }
+  html[data-theme="dark"] {
+    --bg:#12151a; --card:#1b2027; --text:#e8ebef; --muted:#8a93a0;
+    --line:#2a313b; --input:#12161c; --danger:#e05a4c;
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+  }
+
+  .success-flash {
+    background-color: #27ae60 !important;
+    color: #ffffff !important;
+    border-color: #27ae60 !important;
+    transition: background-color 0.2s ease-out, color 0.2s ease-out !important;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    background:var(--bg); color:var(--text);
+    -webkit-tap-highlight-color:transparent;
+    padding:14px 14px calc(24px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:14px;}
+
+  header{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 2px; flex-wrap:wrap;}
+  header h1{font-size:1.25rem; font-weight:800; letter-spacing:-.01em;}
+  header h1 small{display:block; font-size:.72rem; font-weight:500; color:var(--muted); letter-spacing:.04em;}
+  header .tools{display:flex; align-items:center; gap:8px;}
+  .iconbtn{
+    border:1px solid var(--line); background:var(--card); color:var(--text);
+    width:40px; height:40px; border-radius:12px; font-size:1.05rem; cursor:pointer; flex:none;
+  }
+  #langsel{
+    border:1px solid var(--line); background:var(--card); color:var(--text);
+    border-radius:12px; padding:0 10px; height:40px; font-size:.85rem; cursor:pointer;
+  }
+
+  .seg{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; background:var(--card);
+       border:1px solid var(--line); border-radius:14px; padding:6px; box-shadow:var(--shadow); overflow-x:auto;}
+  .seg button{
+    border:0; border-radius:10px; padding:10px 6px; font-size:.9rem; font-weight:700;
+    background:transparent; color:var(--muted); cursor:pointer; transition:background .15s,color .15s;
+    white-space:nowrap;
+  }
+  .seg button.active{background:var(--accent); color:#fff;}
+  html[data-theme="dark"] .seg button.active{color:#101418;}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px;
+        padding:14px; box-shadow:var(--shadow);}
+  .card h2{font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+           color:var(--muted); margin-bottom:10px;}
+
+  .stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px;}
+  .stat{background:var(--accent-soft); border-radius:12px; padding:10px 8px; text-align:center;}
+  .stat b{display:block; font-size:1.05rem; font-variant-numeric:tabular-nums;}
+  .stat span{font-size:.68rem; color:var(--muted);}
+
+  #meterinfo{font-size:.78rem; color:var(--muted); margin-bottom:6px; min-height:1.1em;}
+  #chartbox{min-height:190px;}
+  #chartbox svg{width:100%; height:auto; display:block;}
+  .empty{color:var(--muted); font-size:.9rem; text-align:center; padding:34px 10px;}
+
+  form .row, .row{display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px; margin-top:8px;}
+  label{display:block; font-size:.72rem; font-weight:600; color:var(--muted); margin:0 0 4px 2px;}
+  input, select{
+    width:100%; border:1px solid var(--line); background:var(--input); color:var(--text);
+    border-radius:10px; padding:10px; font-size:1rem; font-variant-numeric:tabular-nums;
+  }
+  input:focus, select:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:transparent;}
+  .btn{
+    width:100%; border:0; border-radius:12px; padding:13px; margin-top:12px;
+    font-size:1rem; font-weight:700; color:#fff; background:var(--accent); cursor:pointer;
+  }
+  html[data-theme="dark"] .btn{color:#101418;}
+  .btn.secondary{background:var(--card); color:var(--text); border:1px solid var(--line); margin-top:8px;}
+  html[data-theme="dark"] .btn.secondary{color:var(--text);}
+
+  .entry{border-top:1px solid var(--line); padding:10px 2px;}
+  .entry:first-of-type{border-top:0;}
+  .entry .head{display:flex; align-items:baseline; gap:8px;}
+  .entry .head b{font-size:.95rem;}
+  .entry .head span{font-size:.75rem; color:var(--muted); flex:1;}
+  .entry .del{border:0; background:none; color:var(--danger); font-size:1rem; cursor:pointer; padding:4px 6px;}
+  .vals{display:grid; grid-template-columns:repeat(auto-fit, minmax(96px, 1fr)); gap:6px; margin-top:6px;}
+  .val{border:1px solid var(--line); border-radius:10px; padding:6px 8px;}
+  .val small{display:block; font-size:.65rem; color:var(--muted);}
+  .val b{font-size:.9rem; font-variant-numeric:tabular-nums; font-weight:600;}
+  .val i{display:block; font-style:normal; font-size:.72rem; font-weight:700; font-variant-numeric:tabular-nums;}
+  .val i.wechsel{color:var(--muted); font-weight:500;}
+
+  .status{font-size:.8rem; color:var(--muted); text-align:center; min-height:1.1em; margin-top:8px;}
+  footer{text-align:center; font-size:.72rem; color:var(--muted); padding-top:4px;}
+  #importfile{display:none;}
+
+  .meterbox{display:flex; flex-direction:column; gap:6px; border:1px solid var(--line);
+            border-radius:10px; padding:8px 10px; min-width:210px; flex:1;}
+  .meterbox.new{border-style:dashed;}
+  .meterbox .toprow{display:flex; align-items:center; gap:8px;}
+  .meterbox .toprow label{display:flex; align-items:center; gap:6px; font-size:.85rem;
+            font-weight:600; color:var(--text); cursor:pointer; flex:1; margin:0;}
+  .meterbox .bidilabel{display:flex; align-items:center; gap:6px; font-size:.72rem;
+            color:var(--muted); cursor:pointer; font-weight:500;}
+  .meterbox input[type="checkbox"]{width:auto; transform:scale(1.15); flex:none;}
+  .meterbox input[type="text"], .meterbox input:not([type]){font-size:.82rem; padding:7px 8px;}
+  .meterbox .rmbtn{border:0; background:none; color:var(--danger); font-size:.95rem; cursor:pointer; padding:2px 4px; flex:none;}
+
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>LocalMeterLog<small data-i18n="app_tagline"></small></h1>
+    <div class="tools">
+      <select id="langsel" aria-label="Language / Sprache">
+        <option value="de">Deutsch</option>
+        <option value="en">English</option>
+        <option value="es">Español</option>
+        <option value="zh">中文</option>
+        <option value="ru">Русский</option>
+      </select>
+      <button class="iconbtn" id="themebtn" data-i18n-title="theme_toggle_title" aria-label="Theme">◐</button>
+      <a class="iconbtn" id="githublink" href="https://github.com/Bobsley1112/LocalMeterLog" target="_blank" rel="noopener noreferrer" data-i18n-title="github_link_title" aria-label="GitHub" style="display:flex; align-items:center; justify-content:center; text-decoration:none;">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2 data-i18n="manage_meters_h2"></h2>
+    <div id="settings_toggles" style="display:flex; flex-wrap:wrap; gap:12px; margin-top:8px;"></div>
+    <button class="btn secondary" id="resetdefaultsbtn" data-i18n="btn_reset_defaults"></button>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="tariffs_h2"></h2>
+    <div id="settings_prices" style="display:flex; flex-wrap:wrap; gap:12px;"></div>
+  </section>
+
+  <nav class="seg" id="seg" aria-label="Verbrauchsart wählen"></nav>
+
+  <section class="card">
+    <h2 data-i18n="period_filter_h2"></h2>
+    <div class="row" style="margin-bottom:12px;">
+      <div>
+        <label for="f_start" data-i18n="label_from"></label>
+        <input type="date" id="f_start">
+      </div>
+      <div>
+        <label for="f_ende" data-i18n="label_to"></label>
+        <input type="date" id="f_ende">
+      </div>
+    </div>
+    <div class="seg">
+      <button type="button" id="btn_filter_alle" class="active" data-i18n="filter_all"></button>
+      <button type="button" id="btn_filter_jahr" data-i18n="filter_365"></button>
+      <button type="button" id="btn_filter_letztesjahr" data-i18n="filter_last_year"></button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div id="meterinfo"></div>
+    <div class="stats" id="stats"></div>
+    <div id="chartbox" role="img" aria-label="Verbrauchsdiagramm"></div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="new_reading_h2"></h2>
+    <form id="form">
+      <label for="f_datum" data-i18n="label_date"></label>
+      <input type="date" id="f_datum" required>
+      <div class="row" id="form_inputs"></div>
+      <button type="submit" class="btn" data-i18n="btn_save_reading"></button>
+    </form>
+    <div class="status" id="status" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <h2><span data-i18n="entries_h2"></span> <span id="count" style="text-transform:none; font-weight:500;"></span></h2>
+    <div id="list"></div>
+  </section>
+
+
+  <section class="card">
+    <h2 data-i18n="data_h2"></h2>
+    <button class="btn secondary" id="xlsxbtn" data-i18n="btn_export_xlsx"></button>
+    <button class="btn secondary" id="csvbtn" data-i18n="btn_export_csv"></button>
+    <button class="btn secondary" id="backupbtn" data-i18n="btn_backup_save"></button>
+    <button class="btn secondary" id="importbtn" data-i18n="btn_backup_load"></button>
+    <input type="file" id="importfile" accept=".json,application/json">
+  </section>
+
+  <footer>
+    <span data-i18n="footer_note"></span>
+    · <a href="https://github.com/Bobsley1112/LocalMeterLog" target="_blank" rel="noopener noreferrer" style="color:inherit;" data-i18n="github_footer_text"></a>
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+/* ================= Übersetzungen ================= */
+const I18N = {
+  de: {
+    app_tagline:"Zählerstände einfach erfassen", theme_toggle_title:"Hell/Dunkel umschalten",
+    manage_meters_h2:"Zähler verwalten", btn_reset_defaults:"Grundzähler wiederherstellen",
+    status_nothing_to_restore:"Alle Grundzähler sind bereits vorhanden.",
+    status_defaults_restored:"Fehlende Grundzähler wurden wiederhergestellt.",
+    bidi_checkbox_label:"Zweirichtungszähler (Bezug/Einspeisung)", meter_number_placeholder:"Zähler-Nr.",
+    add_meter_title:"+ Neuen Zähler anlegen", meter_name_placeholder:"Name, z. B. Wärmepumpe",
+    meter_unit_placeholder:"Einheit, z. B. kWh", btn_add_meter:"Zähler anlegen", delete_meter_title:"Zähler löschen",
+    status_meter_created:"Zähler „{name}“ angelegt.", status_meter_name_required:"Bitte einen Namen für den neuen Zähler eingeben.",
+    status_min_one_active:"Mindestens ein Zähler muss aktiv bleiben.", status_min_one_total:"Es muss mindestens ein Zähler bestehen bleiben.",
+    confirm_delete_meter:"Zähler „{name}“ inkl. Definition entfernen? Bereits erfasste Messwerte bleiben in den Daten, werden aber nicht mehr angezeigt.",
+    tariffs_h2:"Tarife (Arbeitspreis & Grundgebühr)", price_placeholder:"z. B. 0,35", price_ab_placeholder:"z. B. 0,08",
+    word_bezug:"Bezug", word_einspeisung:"Einspeisung", label_base_fee:"Grundgebühr", base_fee_placeholder:"z. B. 12,50",
+    period_monthly:"monatlich", period_yearly:"jährlich",
+    period_filter_h2:"Zeitraum filtern", label_from:"Von", label_to:"Bis",
+    filter_all:"Gesamtzeitraum", filter_365:"Letzte 365 Tage", filter_last_year:"Letztes Jahr",
+    meter_number_stat:"Zähler-Nr.: {nr}",
+    stat_avg_per_day:"Ø pro Tag", stat_last_period:"Letzter Zeitraum ({days} Tage)", stat_total_recorded:"Gesamt erfasst",
+    stat_cost_total:"Kosten (Gesamt)", stat_bezug_total:"Bezug gesamt", stat_ab_total:"Einspeisung gesamt",
+    stat_netto:"Netto (Bezug − Einspeisung)", stat_avg_netto_per_day:"Ø Netto pro Tag", stat_cost_bezug:"Kosten Bezug",
+    stat_compensation_ab:"Vergütung Einspeisung", stat_cost_netto:"Kosten Netto",
+    stat_base_fee_period:"Grundgebühr (Zeitraum)", stat_base_fee_recurring:"Grundgebühr ({period})",
+    chart_title:"{label} – je Ableseperiode ({unit})",
+    chart_empty_default:"Ab zwei Ablesungen mit Verbrauchswerten erscheint hier das Diagramm.",
+    chart_empty_first:"Erster Verbrauchswert erfasst – ab der nächsten Ablesung erscheint hier der Verlauf.",
+    new_reading_h2:"Neuer Zählerstand", label_date:"Datum", btn_save_reading:"Zählerstand speichern",
+    status_pick_date:"Bitte ein Datum wählen.", status_need_one_value:"Bitte mindestens einen Zählerstand eingeben.",
+    confirm_overwrite_entry:"Für den {date} existiert bereits ein Eintrag. Überschreiben?", status_entry_saved:"Eintrag vom {date} gespeichert.",
+    entries_h2:"Einträge", entry_days_since:"{days} Tage seit letzter Ablesung", entry_first_reading:"Erste Ablesung",
+    entry_delete_title:"Eintrag löschen", val_meter_change:"Zählerwechsel", list_empty:"Im gewählten Zeitraum gibt es keine Einträge.",
+    confirm_delete_entry:"Eintrag vom {date} wirklich löschen?", status_entry_deleted:"Eintrag gelöscht.",
+    data_h2:"Daten", btn_export_xlsx:"Nach Excel exportieren (.xlsx)", btn_export_csv:"Nach CSV exportieren (.csv)",
+    btn_backup_save:"Sicherung speichern (.json)", btn_backup_load:"Sicherung laden (.json)",
+    csv_sheet_readings:"Zählerstände", csv_sheet_consumption:"Verbrauch je Zeitraum", csv_col_date:"Datum",
+    csv_col_days:"Tage", csv_col_meter_number:"Zähler-Nr.", status_csv_exported:"Als CSV exportiert (in Excel zu öffnen).",
+    status_loading_excel_module:"Lade Excel-Modul …",
+    confirm_excel_offline_fallback:"Für den Excel-Export wird einmalig eine Internetverbindung benötigt.\nStattdessen als CSV-Datei exportieren (funktioniert offline, in Excel zu öffnen)?",
+    status_backup_created:"Sicherung erstellt.", status_no_data:"Keine Daten vorhanden.",
+    status_backup_invalid_json:"Die Datei konnte nicht gelesen werden (kein gültiges JSON).",
+    status_backup_no_entries:"Die Datei enthält keine gültigen Einträge.", status_import_done:"{added} Einträge übernommen",
+    status_import_replaced_suffix:", {replaced} aktualisiert.", status_excel_created:"Excel-Datei erstellt.",
+    status_no_data_export:"Keine Daten zum Exportieren.", footer_note:"Alle Daten bleiben lokal auf diesem Gerät gespeichert.",
+    label_strom:"Strom", label_gas:"Gas", label_wasser:"Wasser",
+    conversion_checkbox_label:"Verbrauch in Abrechnungseinheit umrechnen (z. B. Gas: m³ → kWh)",
+    label_zustandszahl:"Zustandszahl", zustandszahl_placeholder:"z. B. 0,9538",
+    label_brennwert:"Brennwert (kWh je Einheit)", brennwert_placeholder:"z. B. 10,000",
+    label_conv_unit:"Abrechnungseinheit", stat_converted_total:"Umgerechnet ({unit})",
+    stat_converted_bezug:"Bezug umgerechnet", stat_converted_ab:"Einspeisung umgerechnet",
+    csv_sheet_tariffs:"Tarife", csv_col_meter:"Zähler", csv_col_unit:"Einheit",
+    csv_col_price:"Preis (€/Einheit)", csv_col_price_ab:"Preis Einspeisung (€/Einheit)",
+    csv_col_base_fee:"Grundgebühr (€)", csv_col_base_fee_period:"Grundgebühr-Zeitraum",
+    github_link_title:"Quellcode auf GitHub ansehen", github_footer_text:"Quellcode auf GitHub"
+  },
+  en: {
+    app_tagline:"Track your meter readings", theme_toggle_title:"Toggle light/dark mode",
+    manage_meters_h2:"Manage meters", btn_reset_defaults:"Restore default meters",
+    status_nothing_to_restore:"All default meters already exist.",
+    status_defaults_restored:"Missing default meters have been restored.",
+    bidi_checkbox_label:"Two-way meter (draw/feed-in)", meter_number_placeholder:"Meter number",
+    add_meter_title:"+ Add new meter", meter_name_placeholder:"Name, e.g. heat pump",
+    meter_unit_placeholder:"Unit, e.g. kWh", btn_add_meter:"Add meter", delete_meter_title:"Delete meter",
+    status_meter_created:"Meter “{name}” created.", status_meter_name_required:"Please enter a name for the new meter.",
+    status_min_one_active:"At least one meter must stay active.", status_min_one_total:"At least one meter must remain.",
+    confirm_delete_meter:"Remove meter “{name}” including its definition? Readings already recorded stay in the data but will no longer be shown.",
+    tariffs_h2:"Tariffs (unit price & base fee)", price_placeholder:"e.g. 0.35", price_ab_placeholder:"e.g. 0.08",
+    word_bezug:"Draw", word_einspeisung:"Feed-in", label_base_fee:"Base fee", base_fee_placeholder:"e.g. 12.50",
+    period_monthly:"monthly", period_yearly:"yearly",
+    period_filter_h2:"Filter period", label_from:"From", label_to:"To",
+    filter_all:"Entire period", filter_365:"Last 365 days", filter_last_year:"Last year",
+    meter_number_stat:"Meter no.: {nr}",
+    stat_avg_per_day:"Avg. per day", stat_last_period:"Last period ({days} days)", stat_total_recorded:"Total recorded",
+    stat_cost_total:"Cost (total)", stat_bezug_total:"Total draw", stat_ab_total:"Total feed-in",
+    stat_netto:"Net (draw − feed-in)", stat_avg_netto_per_day:"Avg. net per day", stat_cost_bezug:"Cost draw",
+    stat_compensation_ab:"Feed-in compensation", stat_cost_netto:"Net cost",
+    stat_base_fee_period:"Base fee (period)", stat_base_fee_recurring:"Base fee ({period})",
+    chart_title:"{label} – per reading period ({unit})",
+    chart_empty_default:"The chart appears once at least two readings with consumption values exist.",
+    chart_empty_first:"First reading recorded – the chart will appear from the next reading onward.",
+    new_reading_h2:"New meter reading", label_date:"Date", btn_save_reading:"Save reading",
+    status_pick_date:"Please select a date.", status_need_one_value:"Please enter at least one meter reading.",
+    confirm_overwrite_entry:"An entry for {date} already exists. Overwrite it?", status_entry_saved:"Entry for {date} saved.",
+    entries_h2:"Entries", entry_days_since:"{days} days since last reading", entry_first_reading:"First reading",
+    entry_delete_title:"Delete entry", val_meter_change:"Meter replaced", list_empty:"There are no entries in the selected period.",
+    confirm_delete_entry:"Really delete the entry from {date}?", status_entry_deleted:"Entry deleted.",
+    data_h2:"Data", btn_export_xlsx:"Export to Excel (.xlsx)", btn_export_csv:"Export to CSV (.csv)",
+    btn_backup_save:"Save backup (.json)", btn_backup_load:"Load backup (.json)",
+    csv_sheet_readings:"Meter readings", csv_sheet_consumption:"Consumption per period", csv_col_date:"Date",
+    csv_col_days:"Days", csv_col_meter_number:"Meter no.", status_csv_exported:"Exported as CSV (open with Excel).",
+    status_loading_excel_module:"Loading Excel module …",
+    confirm_excel_offline_fallback:"Excel export needs an internet connection once.\nExport as CSV instead (works offline, opens in Excel)?",
+    status_backup_created:"Backup created.", status_no_data:"No data available.",
+    status_backup_invalid_json:"The file could not be read (invalid JSON).",
+    status_backup_no_entries:"The file contains no valid entries.", status_import_done:"{added} entries imported",
+    status_import_replaced_suffix:", {replaced} updated.", status_excel_created:"Excel file created.",
+    status_no_data_export:"No data to export.", footer_note:"All data stays stored locally on this device.",
+    label_strom:"Electricity", label_gas:"Gas", label_wasser:"Water",
+    conversion_checkbox_label:"Convert consumption to billing unit (e.g. gas: m³ → kWh)",
+    label_zustandszahl:"Conversion factor (Z)", zustandszahl_placeholder:"e.g. 0.9538",
+    label_brennwert:"Calorific value (kWh per unit)", brennwert_placeholder:"e.g. 10.000",
+    label_conv_unit:"Billing unit", stat_converted_total:"Converted ({unit})",
+    stat_converted_bezug:"Draw converted", stat_converted_ab:"Feed-in converted",
+    csv_sheet_tariffs:"Tariffs", csv_col_meter:"Meter", csv_col_unit:"Unit",
+    csv_col_price:"Price (€/unit)", csv_col_price_ab:"Feed-in price (€/unit)",
+    csv_col_base_fee:"Base fee (€)", csv_col_base_fee_period:"Base fee period",
+    github_link_title:"View source code on GitHub", github_footer_text:"Source code on GitHub"
+  },
+  es: {
+    app_tagline:"Registra tus lecturas de contadores", theme_toggle_title:"Cambiar modo claro/oscuro",
+    manage_meters_h2:"Gestionar contadores", btn_reset_defaults:"Restaurar contadores predeterminados",
+    status_nothing_to_restore:"Todos los contadores predeterminados ya existen.",
+    status_defaults_restored:"Se restauraron los contadores predeterminados que faltaban.",
+    bidi_checkbox_label:"Contador bidireccional (consumo/inyección)", meter_number_placeholder:"Número de contador",
+    add_meter_title:"+ Añadir nuevo contador", meter_name_placeholder:"Nombre, p. ej. bomba de calor",
+    meter_unit_placeholder:"Unidad, p. ej. kWh", btn_add_meter:"Añadir contador", delete_meter_title:"Eliminar contador",
+    status_meter_created:"Contador «{name}» creado.", status_meter_name_required:"Introduce un nombre para el nuevo contador.",
+    status_min_one_active:"Debe quedar al menos un contador activo.", status_min_one_total:"Debe quedar al menos un contador.",
+    confirm_delete_meter:"¿Eliminar el contador «{name}» junto con su definición? Las lecturas ya registradas permanecen en los datos, pero dejarán de mostrarse.",
+    tariffs_h2:"Tarifas (precio por unidad y cuota fija)", price_placeholder:"p. ej. 0,35", price_ab_placeholder:"p. ej. 0,08",
+    word_bezug:"Consumo", word_einspeisung:"Inyección", label_base_fee:"Cuota fija", base_fee_placeholder:"p. ej. 12,50",
+    period_monthly:"mensual", period_yearly:"anual",
+    period_filter_h2:"Filtrar periodo", label_from:"Desde", label_to:"Hasta",
+    filter_all:"Todo el periodo", filter_365:"Últimos 365 días", filter_last_year:"Año pasado",
+    meter_number_stat:"N.º de contador: {nr}",
+    stat_avg_per_day:"Media diaria", stat_last_period:"Último periodo ({days} días)", stat_total_recorded:"Total registrado",
+    stat_cost_total:"Coste (total)", stat_bezug_total:"Consumo total", stat_ab_total:"Inyección total",
+    stat_netto:"Neto (consumo − inyección)", stat_avg_netto_per_day:"Media neta diaria", stat_cost_bezug:"Coste consumo",
+    stat_compensation_ab:"Compensación por inyección", stat_cost_netto:"Coste neto",
+    stat_base_fee_period:"Cuota fija (periodo)", stat_base_fee_recurring:"Cuota fija ({period})",
+    chart_title:"{label} – por periodo de lectura ({unit})",
+    chart_empty_default:"El gráfico aparece a partir de dos lecturas con valores de consumo.",
+    chart_empty_first:"Primera lectura registrada; el gráfico aparecerá a partir de la siguiente.",
+    new_reading_h2:"Nueva lectura del contador", label_date:"Fecha", btn_save_reading:"Guardar lectura",
+    status_pick_date:"Selecciona una fecha.", status_need_one_value:"Introduce al menos una lectura.",
+    confirm_overwrite_entry:"Ya existe una entrada para el {date}. ¿Sobrescribirla?", status_entry_saved:"Entrada del {date} guardada.",
+    entries_h2:"Entradas", entry_days_since:"{days} días desde la última lectura", entry_first_reading:"Primera lectura",
+    entry_delete_title:"Eliminar entrada", val_meter_change:"Cambio de contador", list_empty:"No hay entradas en el periodo seleccionado.",
+    confirm_delete_entry:"¿Eliminar realmente la entrada del {date}?", status_entry_deleted:"Entrada eliminada.",
+    data_h2:"Datos", btn_export_xlsx:"Exportar a Excel (.xlsx)", btn_export_csv:"Exportar a CSV (.csv)",
+    btn_backup_save:"Guardar copia de seguridad (.json)", btn_backup_load:"Cargar copia de seguridad (.json)",
+    csv_sheet_readings:"Lecturas", csv_sheet_consumption:"Consumo por periodo", csv_col_date:"Fecha",
+    csv_col_days:"Días", csv_col_meter_number:"N.º de contador", status_csv_exported:"Exportado como CSV (ábrelo con Excel).",
+    status_loading_excel_module:"Cargando módulo de Excel …",
+    confirm_excel_offline_fallback:"La exportación a Excel necesita conexión a internet una vez.\n¿Exportar como CSV en su lugar (funciona sin conexión, se abre con Excel)?",
+    status_backup_created:"Copia de seguridad creada.", status_no_data:"No hay datos disponibles.",
+    status_backup_invalid_json:"No se pudo leer el archivo (JSON no válido).",
+    status_backup_no_entries:"El archivo no contiene entradas válidas.", status_import_done:"{added} entradas importadas",
+    status_import_replaced_suffix:", {replaced} actualizadas.", status_excel_created:"Archivo Excel creado.",
+    status_no_data_export:"No hay datos para exportar.", footer_note:"Todos los datos permanecen almacenados localmente en este dispositivo.",
+    label_strom:"Electricidad", label_gas:"Gas", label_wasser:"Agua",
+    conversion_checkbox_label:"Convertir el consumo a la unidad de facturación (p. ej. gas: m³ → kWh)",
+    label_zustandszahl:"Factor de conversión (Z)", zustandszahl_placeholder:"p. ej. 0,9538",
+    label_brennwert:"Poder calorífico (kWh por unidad)", brennwert_placeholder:"p. ej. 10,000",
+    label_conv_unit:"Unidad de facturación", stat_converted_total:"Convertido ({unit})",
+    stat_converted_bezug:"Consumo convertido", stat_converted_ab:"Inyección convertida",
+    csv_sheet_tariffs:"Tarifas", csv_col_meter:"Contador", csv_col_unit:"Unidad",
+    csv_col_price:"Precio (€/unidad)", csv_col_price_ab:"Precio de inyección (€/unidad)",
+    csv_col_base_fee:"Cuota fija (€)", csv_col_base_fee_period:"Periodo de la cuota fija",
+    github_link_title:"Ver código fuente en GitHub", github_footer_text:"Código fuente en GitHub"
+  },
+  zh: {
+    app_tagline:"轻松记录你的水电气读数", theme_toggle_title:"切换浅色/深色模式",
+    manage_meters_h2:"管理仪表", btn_reset_defaults:"恢复默认仪表",
+    status_nothing_to_restore:"所有默认仪表均已存在。", status_defaults_restored:"已恢复缺失的默认仪表。",
+    bidi_checkbox_label:"双向计量（购电/馈电）", meter_number_placeholder:"仪表编号",
+    add_meter_title:"+ 新建仪表", meter_name_placeholder:"名称，例如：热泵",
+    meter_unit_placeholder:"单位，例如：kWh", btn_add_meter:"创建仪表", delete_meter_title:"删除仪表",
+    status_meter_created:"仪表“{name}”已创建。", status_meter_name_required:"请输入新仪表的名称。",
+    status_min_one_active:"至少需要保留一个启用的仪表。", status_min_one_total:"至少需要保留一个仪表。",
+    confirm_delete_meter:"确定要删除仪表“{name}”及其设置吗？已记录的读数仍保留在数据中，但将不再显示。",
+    tariffs_h2:"费率（单价和基本费用）", price_placeholder:"例如 0.35", price_ab_placeholder:"例如 0.08",
+    word_bezug:"购电", word_einspeisung:"馈电", label_base_fee:"基本费用", base_fee_placeholder:"例如 12.50",
+    period_monthly:"每月", period_yearly:"每年",
+    period_filter_h2:"筛选时间段", label_from:"从", label_to:"到",
+    filter_all:"全部时间", filter_365:"最近365天", filter_last_year:"去年",
+    meter_number_stat:"仪表编号：{nr}",
+    stat_avg_per_day:"日均值", stat_last_period:"上一周期（{days} 天）", stat_total_recorded:"累计记录",
+    stat_cost_total:"费用（总计）", stat_bezug_total:"购电总量", stat_ab_total:"馈电总量",
+    stat_netto:"净值（购电 − 馈电）", stat_avg_netto_per_day:"日均净值", stat_cost_bezug:"购电费用",
+    stat_compensation_ab:"馈电补偿", stat_cost_netto:"净费用",
+    stat_base_fee_period:"基本费用（本周期）", stat_base_fee_recurring:"基本费用（{period}）",
+    chart_title:"{label} – 按抄表周期（{unit}）",
+    chart_empty_default:"至少记录两次有消耗值的读数后，此处将显示图表。",
+    chart_empty_first:"已记录第一个读数——从下一次读数起将显示走势图。",
+    new_reading_h2:"新增读数", label_date:"日期", btn_save_reading:"保存读数",
+    status_pick_date:"请选择日期。", status_need_one_value:"请至少输入一个读数。",
+    confirm_overwrite_entry:"{date} 已存在一条记录。是否覆盖？", status_entry_saved:"{date} 的记录已保存。",
+    entries_h2:"记录", entry_days_since:"距上次读数 {days} 天", entry_first_reading:"首次读数",
+    entry_delete_title:"删除记录", val_meter_change:"仪表更换", list_empty:"所选时间段内没有记录。",
+    confirm_delete_entry:"确定要删除 {date} 的记录吗？", status_entry_deleted:"记录已删除。",
+    data_h2:"数据", btn_export_xlsx:"导出为 Excel（.xlsx）", btn_export_csv:"导出为 CSV（.csv）",
+    btn_backup_save:"保存备份（.json）", btn_backup_load:"加载备份（.json）",
+    csv_sheet_readings:"仪表读数", csv_sheet_consumption:"各周期消耗量", csv_col_date:"日期",
+    csv_col_days:"天数", csv_col_meter_number:"仪表编号", status_csv_exported:"已导出为 CSV（可用 Excel 打开）。",
+    status_loading_excel_module:"正在加载 Excel 模块……",
+    confirm_excel_offline_fallback:"导出 Excel 需要一次性联网。\n是否改为导出 CSV（离线可用，可用 Excel 打开）？",
+    status_backup_created:"备份已创建。", status_no_data:"暂无数据。",
+    status_backup_invalid_json:"无法读取文件（JSON 格式无效）。",
+    status_backup_no_entries:"文件中没有有效记录。", status_import_done:"已导入 {added} 条记录",
+    status_import_replaced_suffix:"，更新了 {replaced} 条。", status_excel_created:"Excel 文件已创建。",
+    status_no_data_export:"没有可导出的数据。", footer_note:"所有数据仅保存在本设备本地。",
+    label_strom:"电", label_gas:"燃气", label_wasser:"水",
+    conversion_checkbox_label:"将用量换算为计费单位（例如燃气：m³ → kWh）",
+    label_zustandszahl:"状态系数（Z值）", zustandszahl_placeholder:"例如 0.9538",
+    label_brennwert:"热值（每单位 kWh）", brennwert_placeholder:"例如 10.000",
+    label_conv_unit:"计费单位", stat_converted_total:"换算后（{unit}）",
+    stat_converted_bezug:"购电换算值", stat_converted_ab:"馈电换算值",
+    csv_sheet_tariffs:"费率", csv_col_meter:"仪表", csv_col_unit:"单位",
+    csv_col_price:"单价（€/单位）", csv_col_price_ab:"馈电单价（€/单位）",
+    csv_col_base_fee:"基本费用（€）", csv_col_base_fee_period:"基本费用周期",
+    github_link_title:"在 GitHub 上查看源代码", github_footer_text:"GitHub 上的源代码"
+  },
+  ru: {
+    app_tagline:"Учёт показаний счётчиков", theme_toggle_title:"Переключить светлую/тёмную тему",
+    manage_meters_h2:"Управление счётчиками", btn_reset_defaults:"Восстановить стандартные счётчики",
+    status_nothing_to_restore:"Все стандартные счётчики уже существуют.",
+    status_defaults_restored:"Отсутствующие стандартные счётчики восстановлены.",
+    bidi_checkbox_label:"Двунаправленный счётчик (потребление/отдача)", meter_number_placeholder:"Номер счётчика",
+    add_meter_title:"+ Добавить новый счётчик", meter_name_placeholder:"Название, напр. тепловой насос",
+    meter_unit_placeholder:"Единица, напр. кВт·ч", btn_add_meter:"Создать счётчик", delete_meter_title:"Удалить счётчик",
+    status_meter_created:"Счётчик «{name}» создан.", status_meter_name_required:"Введите название нового счётчика.",
+    status_min_one_active:"Должен остаться хотя бы один активный счётчик.", status_min_one_total:"Должен остаться хотя бы один счётчик.",
+    confirm_delete_meter:"Удалить счётчик «{name}» вместе с его настройками? Уже внесённые показания останутся в данных, но больше не будут отображаться.",
+    tariffs_h2:"Тарифы (цена за единицу и абонентская плата)", price_placeholder:"напр. 0,35", price_ab_placeholder:"напр. 0,08",
+    word_bezug:"Потребление", word_einspeisung:"Отдача в сеть", label_base_fee:"Абонентская плата", base_fee_placeholder:"напр. 12,50",
+    period_monthly:"ежемесячно", period_yearly:"ежегодно",
+    period_filter_h2:"Фильтр периода", label_from:"С", label_to:"По",
+    filter_all:"Весь период", filter_365:"Последние 365 дней", filter_last_year:"Прошлый год",
+    meter_number_stat:"№ счётчика: {nr}",
+    stat_avg_per_day:"Среднее в день", stat_last_period:"Последний период ({days} дн.)", stat_total_recorded:"Всего учтено",
+    stat_cost_total:"Затраты (всего)", stat_bezug_total:"Потребление всего", stat_ab_total:"Отдача всего",
+    stat_netto:"Нетто (потребление − отдача)", stat_avg_netto_per_day:"Среднее нетто в день", stat_cost_bezug:"Затраты на потребление",
+    stat_compensation_ab:"Компенсация за отдачу", stat_cost_netto:"Итоговые затраты",
+    stat_base_fee_period:"Абонентская плата (за период)", stat_base_fee_recurring:"Абонентская плата ({period})",
+    chart_title:"{label} – по периодам показаний ({unit})",
+    chart_empty_default:"График появится после как минимум двух показаний с данными о потреблении.",
+    chart_empty_first:"Первое показание внесено — график появится со следующего показания.",
+    new_reading_h2:"Новое показание", label_date:"Дата", btn_save_reading:"Сохранить показание",
+    status_pick_date:"Выберите дату.", status_need_one_value:"Введите хотя бы одно показание.",
+    confirm_overwrite_entry:"Запись за {date} уже существует. Перезаписать?", status_entry_saved:"Запись за {date} сохранена.",
+    entries_h2:"Записи", entry_days_since:"{days} дн. с последнего показания", entry_first_reading:"Первое показание",
+    entry_delete_title:"Удалить запись", val_meter_change:"Замена счётчика", list_empty:"В выбранном периоде нет записей.",
+    confirm_delete_entry:"Действительно удалить запись за {date}?", status_entry_deleted:"Запись удалена.",
+    data_h2:"Данные", btn_export_xlsx:"Экспорт в Excel (.xlsx)", btn_export_csv:"Экспорт в CSV (.csv)",
+    btn_backup_save:"Сохранить резервную копию (.json)", btn_backup_load:"Загрузить резервную копию (.json)",
+    csv_sheet_readings:"Показания", csv_sheet_consumption:"Потребление по периодам", csv_col_date:"Дата",
+    csv_col_days:"Дни", csv_col_meter_number:"№ счётчика", status_csv_exported:"Экспортировано в CSV (открыть в Excel).",
+    status_loading_excel_module:"Загрузка модуля Excel …",
+    confirm_excel_offline_fallback:"Для экспорта в Excel один раз потребуется интернет-соединение.\nЭкспортировать вместо этого в CSV (работает офлайн, открывается в Excel)?",
+    status_backup_created:"Резервная копия создана.", status_no_data:"Нет данных.",
+    status_backup_invalid_json:"Не удалось прочитать файл (неверный JSON).",
+    status_backup_no_entries:"Файл не содержит корректных записей.", status_import_done:"Импортировано записей: {added}",
+    status_import_replaced_suffix:", обновлено: {replaced}.", status_excel_created:"Файл Excel создан.",
+    status_no_data_export:"Нет данных для экспорта.", footer_note:"Все данные хранятся только локально на этом устройстве.",
+    label_strom:"Электричество", label_gas:"Газ", label_wasser:"Вода",
+    conversion_checkbox_label:"Пересчитывать потребление в расчётную единицу (напр. газ: м³ → кВт·ч)",
+    label_zustandszahl:"Коэффициент коррекции (Z)", zustandszahl_placeholder:"напр. 0,9538",
+    label_brennwert:"Теплота сгорания (кВт·ч на единицу)", brennwert_placeholder:"напр. 10,000",
+    label_conv_unit:"Расчётная единица", stat_converted_total:"Пересчитано ({unit})",
+    stat_converted_bezug:"Потребление пересчитано", stat_converted_ab:"Отдача пересчитана",
+    csv_sheet_tariffs:"Тарифы", csv_col_meter:"Счётчик", csv_col_unit:"Единица",
+    csv_col_price:"Цена (€/единица)", csv_col_price_ab:"Цена отдачи (€/единица)",
+    csv_col_base_fee:"Абонентская плата (€)", csv_col_base_fee_period:"Период абонентской платы",
+    github_link_title:"Исходный код на GitHub", github_footer_text:"Исходный код на GitHub"
+  }
+};
+const LS_LANG = "lml_lang";
+let lang = localStorage.getItem(LS_LANG) || "de";
+function t(key, vars){
+  let str = (I18N[lang] && I18N[lang][key]) || (I18N.de && I18N.de[key]) || key;
+  if(vars) for(const k in vars) str = str.replace(new RegExp("\\{"+k+"\\}","g"), vars[k]);
+  return str;
+}
+function applyStaticTranslations(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.getAttribute("data-i18n")));
+  document.querySelectorAll("[data-i18n-title]").forEach(el => {
+    const s = t(el.getAttribute("data-i18n-title"));
+    el.title = s; el.setAttribute("aria-label", s);
+  });
+}
+
+/* ================= Zähler-Grunddaten ================= */
+const COLOR_PALETTE = ["#7c4dff","#00bcd4","#e91e63","#4caf50","#ff9800","#9c27b0","#607d8b","#3f51b5","#009688","#f44336"];
+const CHART_COLOR_AB = "#00bfa5";
+
+const LS_DATA="lml_readings", LS_THEME="lml_theme", LS_UTIL="lml_util", LS_ACTIVE="lml_active",
+      LS_UTILITIES="lml_utilities", LS_METERNR="lml_meternumbers", LS_BIDI="lml_bidirectional",
+      LS_PRICES="lml_prices", LS_PRICES_AB="lml_prices_ab", LS_BASEFEE="lml_basefees",
+      LS_CONV_ENABLED="lml_conversion_enabled", LS_CONVERSION="lml_conversion";
+const LEGACY_LS_CUSTOM = "lml_custom_utilities"; // aus einer älteren Version dieser App
+
+function seedDefaultUtilities(){
+  return {
+    strom:  {labelKey:"label_strom",  einheit:"kWh", color:"#f0b400"},
+    gas:    {labelKey:"label_gas",    einheit:"m³",  color:"#f2711c"},
+    wasser: {labelKey:"label_wasser", einheit:"m³",  color:"#2f8fe0"}
+  };
+}
+
+let utilities;
+{
+  const stored = localStorage.getItem(LS_UTILITIES);
+  if(stored){
+    utilities = JSON.parse(stored);
+  }else{
+    utilities = seedDefaultUtilities();
+    let legacyCustom = null;
+    try{ legacyCustom = JSON.parse(localStorage.getItem(LEGACY_LS_CUSTOM) || "null"); }catch(e){}
+    if(legacyCustom) for(const k in legacyCustom) if(!utilities[k]) utilities[k] = legacyCustom[k];
+    localStorage.setItem(LS_UTILITIES, JSON.stringify(utilities));
+  }
+  if(!utilities || Object.keys(utilities).length === 0) utilities = seedDefaultUtilities();
+}
+
+let activeKeys = JSON.parse(localStorage.getItem(LS_ACTIVE)) || Object.keys(utilities);
+let UTILITIES = {};
+let KEYS = [];
+
+function updateActiveUtilities(){
+  UTILITIES = {};
+  KEYS = activeKeys.filter(k => utilities[k]);
+  for(const k of KEYS) UTILITIES[k] = utilities[k];
+}
+updateActiveUtilities();
+
+let readings = [];
+let currentUtil = localStorage.getItem(LS_UTIL);
+if(!activeKeys.includes(currentUtil)) currentUtil = activeKeys[0];
+
+let filterStart = "";
+let filterEnd = "";
+let prices = JSON.parse(localStorage.getItem(LS_PRICES)) || {};
+let pricesAb = JSON.parse(localStorage.getItem(LS_PRICES_AB)) || {};
+let meterNumbers = JSON.parse(localStorage.getItem(LS_METERNR)) || {};
+let bidirectional = JSON.parse(localStorage.getItem(LS_BIDI)) || [];
+let baseFees = JSON.parse(localStorage.getItem(LS_BASEFEE)) || {};
+let conversionEnabled = JSON.parse(localStorage.getItem(LS_CONV_ENABLED)) || [];
+let conversion = JSON.parse(localStorage.getItem(LS_CONVERSION)) || {};
+
+function saveUtilities(){ localStorage.setItem(LS_UTILITIES, JSON.stringify(utilities)); }
+function saveActiveKeys(){ localStorage.setItem(LS_ACTIVE, JSON.stringify(activeKeys)); }
+function saveBidirectional(){ localStorage.setItem(LS_BIDI, JSON.stringify(bidirectional)); }
+function saveMeterNumbers(){ localStorage.setItem(LS_METERNR, JSON.stringify(meterNumbers)); }
+function savePrices(){ localStorage.setItem(LS_PRICES, JSON.stringify(prices)); }
+function savePricesAb(){ localStorage.setItem(LS_PRICES_AB, JSON.stringify(pricesAb)); }
+function saveBaseFees(){ localStorage.setItem(LS_BASEFEE, JSON.stringify(baseFees)); }
+function saveConversionEnabled(){ localStorage.setItem(LS_CONV_ENABLED, JSON.stringify(conversionEnabled)); }
+function saveConversionData(){ localStorage.setItem(LS_CONVERSION, JSON.stringify(conversion)); }
+
+/* ---------- Hilfsfunktionen ---------- */
+function parseNumber(t){
+  t = (t||"").trim().replace(/\s/g,"");
+  if(t === "") return null;
+  t = t.replace(/\./g, t.includes(",") ? "" : ".").replace(",",".");
+  const v = parseFloat(t);
+  return isFinite(v) ? v : null;
+}
+function fmt(v, dec){
+  if(v === null || v === undefined) return "–";
+  return v.toLocaleString("de-DE",{minimumFractionDigits:0, maximumFractionDigits:dec===undefined?1:dec});
+}
+function deDate(iso){
+  const [y,m,d] = iso.split("-");
+  return d + "." + m + "." + y;
+}
+function daysBetween(a,b){
+  return Math.round((new Date(b) - new Date(a)) / 86400000);
+}
+function flashButton(btnId) {
+  const el = document.getElementById(btnId) || document.querySelector(btnId);
+  if(!el) return;
+  el.classList.add("success-flash");
+  setTimeout(() => el.classList.remove("success-flash"), 800);
+}
+function utilLabel(k){
+  const def = UTILITIES[k] || utilities[k];
+  if(!def) return k;
+  return def.labelKey ? t(def.labelKey) : def.label;
+}
+function utilColorValue(k){
+  const def = UTILITIES[k] || utilities[k];
+  return (def && def.color) || "#888888";
+}
+function slugify(s){
+  s = s.toLowerCase().trim()
+    .replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
+    .replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+  return s || "zaehler";
+}
+
+/* ---------- Filter-Logik ---------- */
+function getFilteredPeriods() {
+  return computeConsumption().filter(p => {
+    if (filterStart && p.datum < filterStart) return false;
+    if (filterEnd && p.datum > filterEnd) return false;
+    return true;
+  });
+}
+function getFilteredReadings() {
+  return readings.filter(r => {
+    if (filterStart && r.datum < filterStart) return false;
+    if (filterEnd && r.datum > filterEnd) return false;
+    return true;
+  });
+}
+function applyFilter() {
+  filterStart = document.getElementById("f_start").value;
+  filterEnd = document.getElementById("f_ende").value;
+  renderAll();
+}
+function handleManualFilter() {
+  document.querySelectorAll("#btn_filter_alle, #btn_filter_jahr, #btn_filter_letztesjahr").forEach(b => b.classList.remove("active"));
+  const start = document.getElementById("f_start").value;
+  const end = document.getElementById("f_ende").value;
+  if(!start && !end) document.getElementById("btn_filter_alle").classList.add("active");
+  applyFilter();
+}
+function setQuickFilter(mode) {
+  let startStr, endStr;
+  if (mode === 365) {
+    const d = new Date();
+    endStr = d.toISOString().slice(0,10);
+    d.setDate(d.getDate() - 365);
+    startStr = d.toISOString().slice(0,10);
+  } else if (mode === 'letztesJahr') {
+    const year = new Date().getFullYear() - 1;
+    startStr = year + "-01-01";
+    endStr = year + "-12-31";
+  }
+  document.getElementById("f_start").value = startStr;
+  document.getElementById("f_ende").value = endStr;
+  document.querySelectorAll("#btn_filter_alle, #btn_filter_jahr, #btn_filter_letztesjahr").forEach(b => b.classList.remove("active"));
+  if (mode === 365) document.getElementById("btn_filter_jahr").classList.add("active");
+  if (mode === 'letztesJahr') document.getElementById("btn_filter_letztesjahr").classList.add("active");
+  applyFilter();
+}
+
+/* ---------- Daten ---------- */
+function loadData(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(LS_DATA) || "[]");
+    readings = sanitize(raw);
+  }catch(e){ readings = []; }
+}
+function sanitize(raw){
+  const out = [];
+  for(const r of (Array.isArray(raw) ? raw : [])){
+    let d = (r.datum || "").trim();
+    const m = d.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    if(m) d = m[3] + "-" + m[2].padStart(2,"0") + "-" + m[1].padStart(2,"0");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+    const row = {datum:d};
+    for(const k in utilities){
+      const v = r[k];
+      row[k] = (typeof v === "number" && isFinite(v)) ? v : (typeof v === "string" ? parseNumber(v) : null);
+      if(bidirectional.includes(k)){
+        const v2 = r[k+"_ab"];
+        row[k+"_ab"] = (typeof v2 === "number" && isFinite(v2)) ? v2 : (typeof v2 === "string" ? parseNumber(v2) : null);
+      }
+    }
+    out.push(row);
+  }
+  out.sort((a,b)=> a.datum < b.datum ? -1 : 1);
+  return out;
+}
+function saveData(){ localStorage.setItem(LS_DATA, JSON.stringify(readings)); }
+function computePeriodValue(a,b){
+  if(a === null || b === null || a === undefined || b === undefined) return {val:null, wechsel:false};
+  if(b - a < 0) return {val:null, wechsel:true};
+  return {val:b - a, wechsel:false};
+}
+function computeConsumption(){
+  const periods = [];
+  for(let i=1; i<readings.length; i++){
+    const prev = readings[i-1], cur = readings[i];
+    const row = {datum:cur.datum, tage:daysBetween(prev.datum, cur.datum)};
+    for(const k in utilities){
+      const r1 = computePeriodValue(prev[k], cur[k]);
+      row[k] = r1.val; row[k+"_wechsel"] = r1.wechsel;
+      if(bidirectional.includes(k)){
+        const r2 = computePeriodValue(prev[k+"_ab"], cur[k+"_ab"]);
+        row[k+"_ab"] = r2.val; row[k+"_ab_wechsel"] = r2.wechsel;
+      }
+    }
+    periods.push(row);
+  }
+  return periods;
+}
+
+/* ---------- Aktionen ---------- */
+function addReading(ev){
+  ev.preventDefault();
+  const d = document.getElementById("f_datum").value;
+  if(!d){ setStatus(t("status_pick_date")); return; }
+  const vals = {};
+  for(const k of KEYS){
+    vals[k] = parseNumber(document.getElementById("f_"+k).value);
+    if(bidirectional.includes(k)){
+      const elAb = document.getElementById("f_"+k+"_ab");
+      vals[k+"_ab"] = elAb ? parseNumber(elAb.value) : null;
+    }
+  }
+  const allNull = KEYS.every(k => vals[k] === null && (!bidirectional.includes(k) || vals[k+"_ab"] === null));
+  if(allNull){ setStatus(t("status_need_one_value")); return; }
+  const existing = readings.find(r => r.datum === d);
+  if(existing){
+    if(!confirm(t("confirm_overwrite_entry", {date: deDate(d)}))) return;
+    for(const k of KEYS){
+      if(vals[k] !== null) existing[k] = vals[k];
+      if(bidirectional.includes(k) && vals[k+"_ab"] !== null) existing[k+"_ab"] = vals[k+"_ab"];
+    }
+  }else{
+    readings.push({datum:d, ...vals});
+  }
+  readings.sort((a,b)=> a.datum < b.datum ? -1 : 1);
+  saveData();
+  for(const k of KEYS){
+    document.getElementById("f_"+k).value = "";
+    if(bidirectional.includes(k)){
+      const elAb = document.getElementById("f_"+k+"_ab");
+      if(elAb) elAb.value = "";
+    }
+  }
+  setStatus(t("status_entry_saved", {date: deDate(d)}));
+  flashButton("#form button[type='submit']");
+  renderAll();
+}
+function deleteReading(iso){
+  if(!confirm(t("confirm_delete_entry", {date: deDate(iso)}))) return;
+  readings = readings.filter(r => r.datum !== iso);
+  saveData();
+  setStatus(t("status_entry_deleted"));
+  renderAll();
+}
+function setStatus(txt){
+  const el = document.getElementById("status");
+  el.textContent = txt;
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>{ el.textContent = ""; }, 6000);
+}
+
+/* ---------- Zähler verwalten ---------- */
+function renderSettings() {
+  const container = document.getElementById("settings_toggles");
+  let html = "";
+  for (const k in utilities) {
+    const def = utilities[k];
+    const label = def.labelKey ? t(def.labelKey) : def.label;
+    const isChecked = activeKeys.includes(k) ? "checked" : "";
+    const isBidiChecked = bidirectional.includes(k) ? "checked" : "";
+    const nrVal = (meterNumbers[k] || "").replace(/"/g,"&quot;");
+    html += `
+      <div class="meterbox">
+        <div class="toprow">
+          <label>
+            <input type="checkbox" value="${k}" ${isChecked} onchange="toggleUtility(this)">
+            ${label}
+          </label>
+          <button type="button" class="rmbtn" title="${t('delete_meter_title')}" aria-label="${t('delete_meter_title')}" onclick="deleteMeter('${k}')">✕</button>
+        </div>
+        <label class="bidilabel">
+          <input type="checkbox" ${isBidiChecked} onchange="toggleBidirectional('${k}', this)">
+          ${t('bidi_checkbox_label')}
+        </label>
+        <label class="bidilabel">
+          <input type="checkbox" ${conversionEnabled.includes(k) ? "checked" : ""} onchange="toggleConversion('${k}', this)">
+          ${t('conversion_checkbox_label')}
+        </label>
+        <input type="text" placeholder="${t('meter_number_placeholder')}" value="${nrVal}" onchange="saveMeterNumber('${k}', this.value)">
+      </div>
+    `;
+  }
+  html += `
+    <div class="meterbox new">
+      <b style="font-size:.8rem;">${t('add_meter_title')}</b>
+      <input type="text" id="new_meter_name" placeholder="${t('meter_name_placeholder')}">
+      <input type="text" id="new_meter_unit" placeholder="${t('meter_unit_placeholder')}">
+      <label class="bidilabel">
+        <input type="checkbox" id="new_meter_bidi"> ${t('bidi_checkbox_label')}
+      </label>
+      <button type="button" class="btn secondary" style="margin-top:0;" onclick="addMeter()">${t('btn_add_meter')}</button>
+    </div>
+  `;
+  container.innerHTML = html;
+}
+
+function toggleUtility(checkbox) {
+  if (checkbox.checked) {
+    if (!activeKeys.includes(checkbox.value)) activeKeys.push(checkbox.value);
+  } else {
+    if (activeKeys.length <= 1) {
+      setStatus(t("status_min_one_active"));
+      checkbox.checked = true;
+      return;
+    }
+    activeKeys = activeKeys.filter(k => k !== checkbox.value);
+  }
+  saveActiveKeys();
+  updateActiveUtilities();
+  if (!activeKeys.includes(currentUtil)) {
+    currentUtil = activeKeys[0];
+    localStorage.setItem(LS_UTIL, currentUtil);
+  }
+  renderSettings(); renderPrices(); renderFormInputs(); renderAll();
+}
+
+function toggleBidirectional(key, checkbox){
+  if(checkbox.checked){
+    if(!bidirectional.includes(key)) bidirectional.push(key);
+  }else{
+    bidirectional = bidirectional.filter(k => k !== key);
+  }
+  saveBidirectional();
+  renderPrices(); renderFormInputs(); renderAll();
+}
+
+function toggleConversion(key, checkbox){
+  if(checkbox.checked){
+    if(!conversionEnabled.includes(key)) conversionEnabled.push(key);
+  }else{
+    conversionEnabled = conversionEnabled.filter(k => k !== key);
+  }
+  saveConversionEnabled();
+  renderPrices(); renderAll();
+}
+function saveConversionValue(key, field, val){
+  const num = parseNumber(val);
+  const cur = Object.assign({}, conversion[key]);
+  if(num !== null) cur[field] = num; else delete cur[field];
+  conversion[key] = cur;
+  saveConversionData();
+  renderAll();
+}
+function saveConversionUnit(key, val){
+  val = (val||"").trim() || "kWh";
+  conversion[key] = Object.assign({}, conversion[key], {unit: val});
+  saveConversionData();
+  renderPrices(); renderAll();
+}
+function conversionInfo(k){
+  if(!conversionEnabled.includes(k)) return null;
+  const c = conversion[k];
+  if(!c || c.zustandszahl === undefined || c.brennwert === undefined) return null;
+  return {zustandszahl:c.zustandszahl, brennwert:c.brennwert, unit: c.unit || "kWh"};
+}
+
+function saveMeterNumber(key, val){
+  val = (val||"").trim();
+  if(val) meterNumbers[key] = val; else delete meterNumbers[key];
+  saveMeterNumbers();
+  renderMeterInfo();
+}
+
+function addMeter(){
+  const nameEl = document.getElementById("new_meter_name");
+  const unitEl = document.getElementById("new_meter_unit");
+  const bidiEl = document.getElementById("new_meter_bidi");
+  const name = nameEl.value.trim();
+  const unit = unitEl.value.trim() || "Einheit";
+  if(!name){ setStatus(t("status_meter_name_required")); return; }
+  let base = slugify(name), key = base, i = 2;
+  while(utilities[key]) key = base + "_" + (i++);
+  const colorIndex = Object.keys(utilities).length % COLOR_PALETTE.length;
+  utilities[key] = {label:name, einheit:unit, color:COLOR_PALETTE[colorIndex]};
+  saveUtilities();
+  activeKeys.push(key);
+  saveActiveKeys();
+  if(bidiEl.checked){ bidirectional.push(key); saveBidirectional(); }
+  updateActiveUtilities();
+  setStatus(t("status_meter_created", {name}));
+  nameEl.value = ""; unitEl.value = ""; bidiEl.checked = false;
+  renderSettings(); renderPrices(); renderFormInputs(); renderAll();
+}
+
+function deleteMeter(key){
+  const def = utilities[key];
+  if(!def) return;
+  if(Object.keys(utilities).length <= 1){
+    setStatus(t("status_min_one_total"));
+    return;
+  }
+  const label = def.labelKey ? t(def.labelKey) : def.label;
+  if(!confirm(t("confirm_delete_meter", {name: label}))) return;
+  delete utilities[key];
+  activeKeys = activeKeys.filter(k => k !== key);
+  bidirectional = bidirectional.filter(k => k !== key);
+  delete meterNumbers[key];
+  delete prices[key];
+  delete pricesAb[key];
+  delete baseFees[key];
+  delete conversion[key];
+  conversionEnabled = conversionEnabled.filter(k => k !== key);
+  saveUtilities(); saveActiveKeys(); saveBidirectional(); saveMeterNumbers(); savePrices(); savePricesAb(); saveBaseFees();
+  saveConversionEnabled(); saveConversionData();
+  if(activeKeys.length === 0){
+    const remaining = Object.keys(utilities);
+    if(remaining.length){ activeKeys = [remaining[0]]; saveActiveKeys(); }
+  }
+  updateActiveUtilities();
+  if (!activeKeys.includes(currentUtil)) {
+    currentUtil = activeKeys[0];
+    localStorage.setItem(LS_UTIL, currentUtil);
+  }
+  renderSettings(); renderPrices(); renderFormInputs(); renderAll();
+}
+
+function resetDefaultMeters(){
+  const defaults = seedDefaultUtilities();
+  let restored = false;
+  for(const k in defaults){
+    if(!utilities[k]){
+      utilities[k] = defaults[k];
+      if(!activeKeys.includes(k)) activeKeys.push(k);
+      restored = true;
+    }
+  }
+  if(!restored){ setStatus(t("status_nothing_to_restore")); return; }
+  saveUtilities(); saveActiveKeys();
+  updateActiveUtilities();
+  renderSettings(); renderPrices(); renderFormInputs(); renderAll();
+  setStatus(t("status_defaults_restored"));
+}
+
+function renderPrices() {
+  const container = document.getElementById("settings_prices");
+  let html = "";
+  for (const k of activeKeys) {
+    const u = UTILITIES[k];
+    if(!u) continue;
+    const label = utilLabel(k);
+    const isBidi = bidirectional.includes(k);
+    const val = prices[k] !== undefined ? String(prices[k]).replace(".", ",") : "";
+    const bf = baseFees[k] || {};
+    const bfAmount = bf.amount !== undefined ? String(bf.amount).replace(".", ",") : "";
+    const bfPeriod = bf.period || "monthly";
+    const convOn = conversionEnabled.includes(k);
+    const cData = conversion[k] || {};
+    const zVal = cData.zustandszahl !== undefined ? String(cData.zustandszahl).replace(".", ",") : "";
+    const bVal = cData.brennwert !== undefined ? String(cData.brennwert).replace(".", ",") : "";
+    const convUnit = cData.unit || "kWh";
+    const priceUnit = convOn ? convUnit : u.einheit;
+    html += `<div class="meterbox">
+      <b style="font-size:.82rem;">${label}</b>
+      <div>
+        <label for="p_${k}">${label}${isBidi ? " " + t('word_bezug') : ""} (€/${priceUnit})</label>
+        <input id="p_${k}" inputmode="decimal" placeholder="${t('price_placeholder')}" value="${val}" onchange="savePrice('${k}', this.value)">
+      </div>`;
+    if(isBidi){
+      const valAb = pricesAb[k] !== undefined ? String(pricesAb[k]).replace(".", ",") : "";
+      html += `<div>
+        <label for="pab_${k}">${label} ${t('word_einspeisung')} (€/${priceUnit})</label>
+        <input id="pab_${k}" inputmode="decimal" placeholder="${t('price_ab_placeholder')}" value="${valAb}" onchange="savePriceAb('${k}', this.value)">
+      </div>`;
+    }
+    html += `<div style="display:flex; gap:6px;">
+        <div style="flex:1;">
+          <label for="bfa_${k}">${t('label_base_fee')} (€)</label>
+          <input id="bfa_${k}" inputmode="decimal" placeholder="${t('base_fee_placeholder')}" value="${bfAmount}" onchange="saveBaseFeeAmount('${k}', this.value)">
+        </div>
+        <div style="flex:1;">
+          <label for="bfp_${k}">&nbsp;</label>
+          <select id="bfp_${k}" onchange="saveBaseFeePeriod('${k}', this.value)">
+            <option value="monthly" ${bfPeriod==='monthly'?'selected':''}>${t('period_monthly')}</option>
+            <option value="yearly" ${bfPeriod==='yearly'?'selected':''}>${t('period_yearly')}</option>
+          </select>
+        </div>
+      </div>`;
+    if(convOn){
+      html += `<div style="display:flex; gap:6px;">
+        <div style="flex:1;">
+          <label for="cz_${k}">${t('label_zustandszahl')}</label>
+          <input id="cz_${k}" inputmode="decimal" placeholder="${t('zustandszahl_placeholder')}" value="${zVal}" onchange="saveConversionValue('${k}','zustandszahl', this.value)">
+        </div>
+        <div style="flex:1;">
+          <label for="cb_${k}">${t('label_brennwert')}</label>
+          <input id="cb_${k}" inputmode="decimal" placeholder="${t('brennwert_placeholder')}" value="${bVal}" onchange="saveConversionValue('${k}','brennwert', this.value)">
+        </div>
+      </div>
+      <div>
+        <label for="cu_${k}">${t('label_conv_unit')}</label>
+        <input id="cu_${k}" type="text" value="${convUnit}" onchange="saveConversionUnit('${k}', this.value)">
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  container.innerHTML = html;
+}
+
+function savePrice(k, val) {
+  const num = parseNumber(val);
+  if (num !== null) prices[k] = num; else delete prices[k];
+  savePrices();
+  renderAll();
+}
+function savePriceAb(k, val) {
+  const num = parseNumber(val);
+  if (num !== null) pricesAb[k] = num; else delete pricesAb[k];
+  savePricesAb();
+  renderAll();
+}
+function saveBaseFeeAmount(k, val){
+  const num = parseNumber(val);
+  const cur = baseFees[k] || {period:"monthly"};
+  if(num !== null) baseFees[k] = Object.assign({}, cur, {amount:num});
+  else delete baseFees[k];
+  saveBaseFees();
+  renderAll();
+}
+function saveBaseFeePeriod(k, val){
+  baseFees[k] = Object.assign({}, baseFees[k], {period: val});
+  saveBaseFees();
+  renderAll();
+}
+function baseFeeInfo(k, days){
+  const bf = baseFees[k];
+  if(!bf || bf.amount === undefined || bf.amount === null) return null;
+  const dailyRate = bf.amount / (bf.period === "yearly" ? 365.25 : 365.25/12);
+  return {total: dailyRate*days, raw: bf.amount, period: bf.period || "monthly"};
+}
+
+function renderFormInputs() {
+  const container = document.getElementById("form_inputs");
+  container.innerHTML = "";
+  for (const k of KEYS) {
+    const label = utilLabel(k);
+    const u = UTILITIES[k];
+    if(bidirectional.includes(k)){
+      container.innerHTML += `
+        <div>
+          <label for="f_${k}">${label} ${t('word_bezug')} (${u.einheit})</label>
+          <input id="f_${k}" inputmode="decimal" placeholder="">
+        </div>
+        <div>
+          <label for="f_${k}_ab">${label} ${t('word_einspeisung')} (${u.einheit})</label>
+          <input id="f_${k}_ab" inputmode="decimal" placeholder="">
+        </div>
+      `;
+    }else{
+      container.innerHTML += `
+        <div>
+          <label for="f_${k}">${label} (${u.einheit})</label>
+          <input id="f_${k}" inputmode="decimal" placeholder="">
+        </div>
+      `;
+    }
+  }
+}
+
+function renderSeg(){
+  const seg = document.getElementById("seg");
+  seg.innerHTML = "";
+  for(const k of KEYS){
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = utilLabel(k);
+    b.className = k === currentUtil ? "active" : "";
+    b.onclick = () => { currentUtil = k; localStorage.setItem(LS_UTIL,k); setAccent(); renderAll(); };
+    seg.appendChild(b);
+  }
+}
+
+function renderMeterInfo(){
+  const el = document.getElementById("meterinfo");
+  if(!el) return;
+  const nr = meterNumbers[currentUtil];
+  el.textContent = nr ? t("meter_number_stat", {nr}) : "";
+}
+
+function renderStats(){
+  const box = document.getElementById("stats");
+  const per = getFilteredPeriods();
+  const meta = UTILITIES[currentUtil];
+  const u = meta.einheit;
+  const isBidi = bidirectional.includes(currentUtil);
+
+  function stat(v,l){ return '<div class="stat"><b>' + v + "</b><span>" + l + "</span></div>"; }
+
+  if(!isBidi){
+    const rows = per.filter(p => p[currentUtil] !== null);
+    if(!rows.length){ box.innerHTML = ""; return; }
+    const total = rows.reduce((s,p)=> s+p[currentUtil], 0);
+    const days  = rows.reduce((s,p)=> s+p.tage, 0);
+    const last  = rows[rows.length-1];
+    let html =
+      stat(fmt(days ? total/days : 0, 2) + " " + u, t("stat_avg_per_day")) +
+      stat(fmt(last[currentUtil]) + " " + u, t("stat_last_period", {days: last.tage})) +
+      stat(fmt(total) + " " + u, t("stat_total_recorded"));
+    const price = prices[currentUtil];
+    const bf = baseFeeInfo(currentUtil, days);
+    const conv = conversionInfo(currentUtil);
+    const billingTotal = conv ? total * conv.zustandszahl * conv.brennwert : total;
+    if (price !== undefined || bf){
+      const costTotal = (price!==undefined?billingTotal*price:0) + (bf?bf.total:0);
+      html += stat(fmt(costTotal, 2) + " €", t("stat_cost_total"));
+    }
+    if(conv){
+      html += stat(fmt(billingTotal, 2) + " " + conv.unit, t("stat_converted_total", {unit: conv.unit}));
+    }
+    if(bf){
+      html += stat(fmt(bf.total, 2) + " €", t("stat_base_fee_period"));
+      html += stat(fmt(bf.raw, 2) + " €", t("stat_base_fee_recurring", {period: t(bf.period === "yearly" ? "period_yearly" : "period_monthly")}));
+    }
+    box.innerHTML = html;
+  }else{
+    const rowsB = per.filter(p => p[currentUtil] !== null);
+    const rowsAb = per.filter(p => p[currentUtil+"_ab"] !== null);
+    if(!rowsB.length && !rowsAb.length){ box.innerHTML = ""; return; }
+    const totalB = rowsB.reduce((s,p)=> s+p[currentUtil], 0);
+    const totalAb = rowsAb.reduce((s,p)=> s+p[currentUtil+"_ab"], 0);
+    const days = (rowsB.length ? rowsB : rowsAb).reduce((s,p)=> s+p.tage, 0);
+    const netto = totalB - totalAb;
+    let html =
+      stat(fmt(totalB) + " " + u, t("stat_bezug_total")) +
+      stat(fmt(totalAb) + " " + u, t("stat_ab_total")) +
+      stat(fmt(netto) + " " + u, t("stat_netto")) +
+      stat(fmt(days ? netto/days : 0, 2) + " " + u, t("stat_avg_netto_per_day"));
+    const priceB = prices[currentUtil];
+    const priceAb = pricesAb[currentUtil];
+    const bf = baseFeeInfo(currentUtil, days);
+    const conv = conversionInfo(currentUtil);
+    const billingB = conv ? totalB * conv.zustandszahl * conv.brennwert : totalB;
+    const billingAb = conv ? totalAb * conv.zustandszahl * conv.brennwert : totalAb;
+    if(conv){
+      html += stat(fmt(billingB, 2) + " " + conv.unit, t("stat_converted_bezug"));
+      html += stat(fmt(billingAb, 2) + " " + conv.unit, t("stat_converted_ab"));
+    }
+    if(priceB !== undefined) html += stat(fmt(billingB*priceB, 2) + " €", t("stat_cost_bezug"));
+    if(priceAb !== undefined) html += stat(fmt(billingAb*priceAb, 2) + " €", t("stat_compensation_ab"));
+    if(priceB !== undefined || priceAb !== undefined || bf){
+      const costNetto = (priceB!==undefined?billingB*priceB:0) - (priceAb!==undefined?billingAb*priceAb:0) + (bf?bf.total:0);
+      html += stat(fmt(costNetto, 2) + " €", t("stat_cost_netto"));
+    }
+    if(bf){
+      html += stat(fmt(bf.total, 2) + " €", t("stat_base_fee_period"));
+      html += stat(fmt(bf.raw, 2) + " €", t("stat_base_fee_recurring", {period: t(bf.period === "yearly" ? "period_yearly" : "period_monthly")}));
+    }
+    box.innerHTML = html;
+  }
+}
+
+function buildSeriesSvg(pts, color, X, Y){
+  if(pts.length < 2) return "";
+  const line = pts.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(1)+" "+Y(p.y).toFixed(1)).join(" ");
+  const area = line + ` L${X(pts[pts.length-1].x).toFixed(1)} ${Y(0)} L${X(pts[0].x).toFixed(1)} ${Y(0)} Z`;
+  const dots = pts.map(p=>`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="3.2" fill="${color}"/>`).join("");
+  return `<path d="${area}" fill="${color}" opacity="0.13"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
+}
+
+function renderChart(){
+  const box = document.getElementById("chartbox");
+  const meta = UTILITIES[currentUtil];
+  const isBidi = bidirectional.includes(currentUtil);
+  const periods = getFilteredPeriods();
+
+  const ptsB = periods.filter(p => p[currentUtil] !== null && p[currentUtil] !== undefined)
+      .map(p => ({x:new Date(p.datum).getTime(), y:p[currentUtil], d:p.datum}));
+  const ptsAb = isBidi ? periods.filter(p => p[currentUtil+"_ab"] !== null && p[currentUtil+"_ab"] !== undefined)
+      .map(p => ({x:new Date(p.datum).getTime(), y:p[currentUtil+"_ab"], d:p.datum})) : [];
+
+  if(ptsB.length < 2 && ptsAb.length < 2){
+    box.innerHTML = '<div class="empty">' + t("chart_empty_default") + '</div>';
+    if(ptsB.length + ptsAb.length === 1) box.querySelector(".empty").textContent = t("chart_empty_first");
+    return;
+  }
+
+  const W=600, H=230, L=52, R=14, T=16, B=34;
+  const allPts = ptsB.concat(ptsAb);
+  const xmin = Math.min(...allPts.map(p=>p.x));
+  const xmax = Math.max(...allPts.map(p=>p.x));
+  let ymax = Math.max(...allPts.map(p=>p.y)); if(ymax<=0) ymax = 1;
+  ymax *= 1.15;
+  const X = xv => L + (xv-xmin)/(xmax-xmin||1)*(W-L-R);
+  const Y = v => T + (1 - v/ymax)*(H-T-B);
+  const css = getComputedStyle(document.documentElement);
+  const cAcc = utilColorValue(currentUtil);
+  const cGrid = css.getPropertyValue("--line").trim();
+  const cMut = css.getPropertyValue("--muted").trim();
+
+  const step = niceStep(ymax/4);
+  let grid="", labels="";
+  for(let v=step; v<=ymax; v+=step){
+    const y = Y(v);
+    grid += `<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="${cGrid}" stroke-width="1"/>`;
+    labels += `<text x="${L-6}" y="${y+3}" text-anchor="end" font-size="10" fill="${cMut}">${fmt(v,0)}</text>`;
+  }
+  const labelSrc = ptsB.length ? ptsB : ptsAb;
+  const n = Math.min(6, labelSrc.length);
+  for(let i=0; i<n; i++){
+    const p = labelSrc[Math.round(i*(labelSrc.length-1)/(n-1||1))];
+    const [y,m] = p.d.split("-");
+    labels += `<text x="${X(p.x)}" y="${H-10}" text-anchor="middle" font-size="10" fill="${cMut}">${m}/${y.slice(2)}</text>`;
+  }
+
+  const seriesB = buildSeriesSvg(ptsB, cAcc, X, Y);
+  const seriesAb = isBidi ? buildSeriesSvg(ptsAb, CHART_COLOR_AB, X, Y) : "";
+  let legend = "";
+  if(isBidi){
+    legend = `<circle cx="${W-176}" cy="26" r="4" fill="${cAcc}"/><text x="${W-168}" y="29" font-size="10" fill="${cMut}">${t('word_bezug')}</text>
+              <circle cx="${W-100}" cy="26" r="4" fill="${CHART_COLOR_AB}"/><text x="${W-92}" y="29" font-size="10" fill="${cMut}">${t('word_einspeisung')}</text>`;
+  }
+
+  box.innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+       <text x="${L}" y="11" font-size="11" font-weight="700" fill="${cMut}">${t('chart_title', {label: utilLabel(currentUtil), unit: meta.einheit})}</text>
+       ${grid}
+       ${seriesB}${seriesAb}${labels}${legend}
+     </svg>`;
+}
+function niceStep(raw){
+  const p = Math.pow(10, Math.floor(Math.log10(raw||1)));
+  for(const m of [1,2,2.5,5,10]) if(raw <= m*p) return m*p;
+  return 10*p;
+}
+
+function renderList(){
+  const list = document.getElementById("list");
+  const fReadings = getFilteredReadings();
+
+  document.getElementById("count").textContent = fReadings.length ? "(" + fReadings.length + ")" : "";
+
+  if(!fReadings.length){
+    list.innerHTML = '<div class="empty">' + t("list_empty") + '</div>';
+    return;
+  }
+
+  const per = {};
+  for(const p of computeConsumption()) per[p.datum] = p;
+
+  let html = "";
+  for(let i=fReadings.length-1; i>=0; i--){
+    const r = fReadings[i], p = per[r.datum];
+    html += '<div class="entry"><div class="head"><b>' + deDate(r.datum) + "</b><span>" +
+            (p ? t("entry_days_since", {days: p.tage}) : t("entry_first_reading")) +
+            '</span><button class="del" title="' + t("entry_delete_title") + '" aria-label="' + t("entry_delete_title") + '" data-d="' +
+            r.datum + '">✕</button></div><div class="vals">';
+    for(const k of KEYS){
+      const label = utilLabel(k);
+      const u = UTILITIES[k];
+      const color = utilColorValue(k);
+      if(bidirectional.includes(k)){
+        let subB = "";
+        if(p){
+          if(p[k+"_wechsel"]) subB = '<i class="wechsel">' + t("val_meter_change") + '</i>';
+          else if(p[k] !== null) subB = `<i style="color:${color}">+ ${fmt(p[k])} ${u.einheit}</i>`;
+        }
+        html += '<div class="val"><small>' + label + " " + t('word_bezug') + "</small><b>" + fmt(r[k]) + "</b>" + subB + "</div>";
+        let subAb = "";
+        if(p){
+          if(p[k+"_ab_wechsel"]) subAb = '<i class="wechsel">' + t("val_meter_change") + '</i>';
+          else if(p[k+"_ab"] !== null) subAb = `<i style="color:${CHART_COLOR_AB}">+ ${fmt(p[k+"_ab"])} ${u.einheit}</i>`;
+        }
+        html += '<div class="val"><small>' + label + " " + t('word_einspeisung') + "</small><b>" + fmt(r[k+"_ab"]) + "</b>" + subAb + "</div>";
+      }else{
+        let sub = "";
+        if(p){
+          if(p[k+"_wechsel"]) sub = '<i class="wechsel">' + t("val_meter_change") + '</i>';
+          else if(p[k] !== null) sub = `<i style="color:${color}">+ ${fmt(p[k])} ${u.einheit}</i>`;
+        }
+        html += '<div class="val"><small>' + label + "</small><b>" + fmt(r[k]) + "</b>" + sub + "</div>";
+      }
+    }
+    html += "</div></div>";
+  }
+  list.innerHTML = html;
+  list.querySelectorAll(".del").forEach(b => b.onclick = () => deleteReading(b.dataset.d));
+}
+
+function renderAll(){ renderSeg(); renderMeterInfo(); renderStats(); renderChart(); renderList(); }
+
+/* ---------- Export-Spalten ---------- */
+function exportColumns(){
+  const cols = [];
+  for(const k of KEYS){
+    if(bidirectional.includes(k)){ cols.push({k, sub:"bezug"}); cols.push({k, sub:"ab"}); }
+    else cols.push({k, sub:null});
+  }
+  return cols;
+}
+function columnHeader(col){
+  const label = utilLabel(col.k);
+  const u = UTILITIES[col.k];
+  if(col.sub === "bezug") return `${label} ${t('word_bezug')} (${u.einheit})`;
+  if(col.sub === "ab") return `${label} ${t('word_einspeisung')} (${u.einheit})`;
+  return `${label} (${u.einheit})`;
+}
+function columnValue(row, col){
+  return col.sub === "ab" ? row[col.k+"_ab"] : row[col.k];
+}
+
+/* ---------- Tarif-Tabelle (für Export) ---------- */
+function tariffHeaders(){
+  return [t('csv_col_meter'), t('csv_col_meter_number'), t('csv_col_unit'), t('csv_col_price'), t('csv_col_price_ab'),
+          t('csv_col_base_fee'), t('csv_col_base_fee_period'), t('label_zustandszahl'), t('label_brennwert'), t('label_conv_unit')];
+}
+function tariffRows(){
+  const rows = [];
+  for(const k of activeKeys){
+    const u = UTILITIES[k];
+    if(!u) continue;
+    const bf = baseFees[k] || {};
+    const conv = conversionEnabled.includes(k) ? (conversion[k] || {}) : null;
+    rows.push([
+      utilLabel(k),
+      meterNumbers[k] || "",
+      u.einheit,
+      prices[k] !== undefined ? prices[k] : "",
+      (bidirectional.includes(k) && pricesAb[k] !== undefined) ? pricesAb[k] : "",
+      bf.amount !== undefined ? bf.amount : "",
+      bf.amount !== undefined ? t(bf.period === "yearly" ? "period_yearly" : "period_monthly") : "",
+      (conv && conv.zustandszahl !== undefined) ? conv.zustandszahl : "",
+      (conv && conv.brennwert !== undefined) ? conv.brennwert : "",
+      conv ? (conv.unit || "kWh") : ""
+    ]);
+  }
+  return rows;
+}
+
+/* ---------- Export / Import ---------- */
+function download(name, blob){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+function exportBackup(){
+  if(!readings.length){ setStatus(t("status_no_data")); return; }
+  const payload = { version: 4, readings, utilities, meterNumbers, bidirectional, activeKeys, prices, pricesAb, baseFees, conversionEnabled, conversion };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+  download("verbrauchsdaten.json", blob);
+  setStatus(t("status_backup_created"));
+  flashButton("backupbtn");
+}
+function importBackup(file){
+  const fr = new FileReader();
+  fr.onload = () => {
+    let raw;
+    try{ raw = JSON.parse(fr.result); }
+    catch(e){ alert(t("status_backup_invalid_json")); return; }
+
+    let rawReadings, settings = null;
+    if(Array.isArray(raw)){
+      rawReadings = raw;
+    }else if(raw && Array.isArray(raw.readings)){
+      rawReadings = raw.readings;
+      settings = raw;
+    }else{
+      alert(t("status_backup_no_entries")); return;
+    }
+
+    if(settings){
+      if(settings.utilities) utilities = Object.assign({}, utilities, settings.utilities);
+      else if(settings.customUtilities) utilities = Object.assign({}, utilities, settings.customUtilities);
+      meterNumbers = Object.assign({}, meterNumbers, settings.meterNumbers || {});
+      bidirectional = Array.from(new Set([...bidirectional, ...(settings.bidirectional || [])]));
+      prices = Object.assign({}, prices, settings.prices || {});
+      pricesAb = Object.assign({}, pricesAb, settings.pricesAb || {});
+      baseFees = Object.assign({}, baseFees, settings.baseFees || {});
+      conversion = Object.assign({}, conversion, settings.conversion || {});
+      conversionEnabled = Array.from(new Set([...conversionEnabled, ...(settings.conversionEnabled || [])]));
+      if(Array.isArray(settings.activeKeys)) activeKeys = Array.from(new Set([...activeKeys, ...settings.activeKeys.filter(k => utilities[k])]));
+      saveUtilities(); saveMeterNumbers(); saveBidirectional(); savePrices(); savePricesAb(); saveBaseFees(); saveActiveKeys();
+      saveConversionEnabled(); saveConversionData();
+      updateActiveUtilities();
+      if (!activeKeys.includes(currentUtil)) {
+        currentUtil = activeKeys[0];
+        localStorage.setItem(LS_UTIL, currentUtil);
+      }
+    }
+
+    const neu = sanitize(rawReadings);
+    if(!neu.length){ alert(t("status_backup_no_entries")); return; }
+    let added = 0, replaced = 0;
+    for(const n of neu){
+      const ex = readings.find(r => r.datum === n.datum);
+      if(ex){ Object.assign(ex, n); replaced++; }
+      else { readings.push(n); added++; }
+    }
+    readings.sort((a,b)=> a.datum < b.datum ? -1 : 1);
+    saveData();
+    renderSettings(); renderPrices(); renderFormInputs(); renderAll();
+    setStatus(t("status_import_done", {added}) + (replaced ? t("status_import_replaced_suffix", {replaced}) : "."));
+    flashButton("importbtn");
+  };
+  fr.readAsText(file);
+}
+function exportCSV(){
+  const per = computeConsumption();
+  const num = v => v === null || v === undefined ? "" : String(v).replace(".",",");
+  const cols = exportColumns();
+  const headers = cols.map(columnHeader).join(";");
+
+  let s = "\uFEFF" + t("csv_sheet_readings") + "\n" + t("csv_col_date") + ";" + headers + "\n";
+  if(cols.some(c => meterNumbers[c.k])){
+    s += t("csv_col_meter_number") + ";" + cols.map(c => meterNumbers[c.k] || "").join(";") + "\n";
+  }
+  for(const r of readings) s += deDate(r.datum) + ";" + cols.map(c => num(columnValue(r,c))).join(";") + "\n";
+
+  s += "\n" + t("csv_sheet_consumption") + "\n" + t("csv_col_date") + ";" + t("csv_col_days") + ";" + headers + "\n";
+  for(const p of per) s += deDate(p.datum) + ";" + p.tage + ";" + cols.map(c => num(columnValue(p,c))).join(";") + "\n";
+
+  s += "\n" + t("csv_sheet_tariffs") + "\n" + tariffHeaders().join(";") + "\n";
+  for(const row of tariffRows()){
+    s += row.map(v => typeof v === "number" ? num(v) : v).join(";") + "\n";
+  }
+
+  download("Verbrauch_" + new Date().toISOString().slice(0,10) + ".csv", new Blob([s], {type:"text/csv;charset=utf-8"}));
+  setStatus(t("status_csv_exported"));
+  flashButton("csvbtn");
+}
+function exportExcel(){
+  if(!readings.length){ setStatus(t("status_no_data_export")); return; }
+  const build = () => {
+    const wb = XLSX.utils.book_new();
+    const cols = exportColumns();
+    const headers = cols.map(columnHeader);
+
+    const s1 = [[t("csv_col_date"), ...headers]];
+    if(cols.some(c => meterNumbers[c.k])) s1.push([t("csv_col_meter_number"), ...cols.map(c => meterNumbers[c.k] || "")]);
+    for(const r of readings) s1.push([deDate(r.datum), ...cols.map(c => columnValue(r,c))]);
+    const ws1 = XLSX.utils.aoa_to_sheet(s1);
+    ws1["!cols"] = [{wch:12}, ...cols.map(()=>({wch:13}))];
+    XLSX.utils.book_append_sheet(wb, ws1, t("csv_sheet_readings").slice(0,31));
+
+    const s2 = [[t("csv_col_date"), t("csv_col_days"), ...headers]];
+    for(const p of computeConsumption()) s2.push([deDate(p.datum), p.tage, ...cols.map(c => columnValue(p,c))]);
+    const ws2 = XLSX.utils.aoa_to_sheet(s2);
+    ws2["!cols"] = [{wch:12}, {wch:6}, ...cols.map(()=>({wch:13}))];
+    XLSX.utils.book_append_sheet(wb, ws2, t("csv_sheet_consumption").slice(0,31));
+
+    const s3 = [tariffHeaders(), ...tariffRows()];
+    const ws3 = XLSX.utils.aoa_to_sheet(s3);
+    ws3["!cols"] = tariffHeaders().map(()=>({wch:16}));
+    XLSX.utils.book_append_sheet(wb, ws3, t("csv_sheet_tariffs").slice(0,31));
+
+    XLSX.writeFile(wb, "Verbrauch_" + new Date().toISOString().slice(0,10) + ".xlsx");
+    setStatus(t("status_excel_created"));
+    flashButton("xlsxbtn");
+  };
+  if(window.XLSX){ build(); return; }
+  setStatus(t("status_loading_excel_module"));
+  const sc = document.createElement("script");
+  sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+  sc.onload = build;
+  sc.onerror = () => {
+    if(confirm(t("confirm_excel_offline_fallback"))) exportCSV();
+    else setStatus("");
+  };
+  document.head.appendChild(sc);
+}
+
+/* ---------- Theme & Sprache ---------- */
+function setAccent(){
+  const c = utilColorValue(currentUtil);
+  document.documentElement.style.setProperty("--accent", c);
+  document.documentElement.style.setProperty("--accent-soft", c + "24");
+}
+function applyTheme(t){
+  const dark = t === "dark" || (t === "system" &&
+    window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  setAccent(); renderStats(); renderChart();
+}
+function toggleTheme(){
+  const cur = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem(LS_THEME, cur);
+  applyTheme(cur);
+}
+function setLanguage(l){
+  lang = l;
+  localStorage.setItem(LS_LANG, lang);
+  applyStaticTranslations();
+  renderSettings(); renderPrices(); renderFormInputs(); renderAll();
+}
+
+/* ---------- Start ------------ */
+document.getElementById("form").addEventListener("submit", addReading);
+document.getElementById("themebtn").addEventListener("click", toggleTheme);
+document.getElementById("resetdefaultsbtn").addEventListener("click", resetDefaultMeters);
+
+document.getElementById("langsel").value = lang;
+document.getElementById("langsel").addEventListener("change", function(){ setLanguage(this.value); });
+
+document.getElementById("xlsxbtn").addEventListener("click", exportExcel);
+document.getElementById("csvbtn").addEventListener("click", exportCSV);
+document.getElementById("backupbtn").addEventListener("click", exportBackup);
+document.getElementById("importbtn").addEventListener("click", () => document.getElementById("importfile").click());
+document.getElementById("importfile").addEventListener("change", function(){
+  if(this.files[0]) importBackup(this.files[0]);
+  this.value = "";
+});
+
+document.getElementById("f_start").addEventListener("change", handleManualFilter);
+document.getElementById("f_ende").addEventListener("change", handleManualFilter);
+document.getElementById("btn_filter_alle").addEventListener("click", () => {
+  document.getElementById("f_start").value = "";
+  document.getElementById("f_ende").value = "";
+  handleManualFilter();
+});
+document.getElementById("btn_filter_jahr").addEventListener("click", () => setQuickFilter(365));
+document.getElementById("btn_filter_letztesjahr").addEventListener("click", () => setQuickFilter('letztesJahr'));
+
+document.getElementById("f_datum").value = new Date().toISOString().slice(0,10);
+
+applyStaticTranslations();
+renderSettings();
+renderPrices();
+renderFormInputs();
+loadData();
+applyTheme(localStorage.getItem(LS_THEME) || "system");
+renderAll();
+</script>
+</body>
+</html>
