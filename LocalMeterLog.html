@@ -150,7 +150,6 @@
   <section class="card">
     <h2 data-i18n="manage_meters_h2"></h2>
     <div id="settings_toggles" style="display:flex; flex-wrap:wrap; gap:12px; margin-top:8px;"></div>
-    <button class="btn secondary" id="resetdefaultsbtn" data-i18n="btn_reset_defaults"></button>
   </section>
 
   <section class="card">
@@ -209,6 +208,7 @@
     <button class="btn secondary" id="backupbtn" data-i18n="btn_backup_save"></button>
     <button class="btn secondary" id="importbtn" data-i18n="btn_backup_load"></button>
     <input type="file" id="importfile" accept=".json,application/json">
+    <button class="btn secondary" id="resetallbtn" data-i18n="btn_reset_all" style="border-color:var(--danger); color:var(--danger);"></button>
   </section>
 
   <footer>
@@ -224,9 +224,7 @@
 const I18N = {
   de: {
     app_tagline:"Zählerstände einfach erfassen", theme_toggle_title:"Hell/Dunkel umschalten",
-    manage_meters_h2:"Zähler verwalten", btn_reset_defaults:"Grundzähler wiederherstellen",
-    status_nothing_to_restore:"Alle Grundzähler sind bereits vorhanden.",
-    status_defaults_restored:"Fehlende Grundzähler wurden wiederhergestellt.",
+    manage_meters_h2:"Zähler verwalten",
     bidi_checkbox_label:"Zweirichtungszähler (Bezug/Einspeisung)", meter_number_placeholder:"Zähler-Nr.",
     add_meter_title:"+ Neuen Zähler anlegen", meter_name_placeholder:"Name, z. B. Wärmepumpe",
     meter_unit_placeholder:"Einheit, z. B. kWh", btn_add_meter:"Zähler anlegen", delete_meter_title:"Zähler löschen",
@@ -255,6 +253,8 @@ const I18N = {
     confirm_delete_entry:"Eintrag vom {date} wirklich löschen?", status_entry_deleted:"Eintrag gelöscht.",
     data_h2:"Daten", btn_export_xlsx:"Nach Excel exportieren (.xlsx)", btn_export_csv:"Nach CSV exportieren (.csv)",
     btn_backup_save:"Sicherung speichern (.json)", btn_backup_load:"Sicherung laden (.json)",
+    btn_reset_all:"Alle Daten löschen (App zurücksetzen)",
+    confirm_reset_all:"Wirklich ALLE Daten dieser App unwiderruflich löschen? Das betrifft Zählerstände, Zähler, Tarife und alle Einstellungen. Tipp: Vorher über „Sicherung speichern (.json)“ ein Backup anlegen. Diese Aktion kann nicht rückgängig gemacht werden.",
     csv_sheet_readings:"Zählerstände", csv_sheet_consumption:"Verbrauch je Zeitraum", csv_col_date:"Datum",
     csv_col_days:"Tage", csv_col_meter_number:"Zähler-Nr.", status_csv_exported:"Als CSV exportiert (in Excel zu öffnen).",
     status_loading_excel_module:"Lade Excel-Modul …",
@@ -277,9 +277,7 @@ const I18N = {
   },
   en: {
     app_tagline:"Track your meter readings", theme_toggle_title:"Toggle light/dark mode",
-    manage_meters_h2:"Manage meters", btn_reset_defaults:"Restore default meters",
-    status_nothing_to_restore:"All default meters already exist.",
-    status_defaults_restored:"Missing default meters have been restored.",
+    manage_meters_h2:"Manage meters",
     bidi_checkbox_label:"Two-way meter (draw/feed-in)", meter_number_placeholder:"Meter number",
     add_meter_title:"+ Add new meter", meter_name_placeholder:"Name, e.g. heat pump",
     meter_unit_placeholder:"Unit, e.g. kWh", btn_add_meter:"Add meter", delete_meter_title:"Delete meter",
@@ -308,6 +306,8 @@ const I18N = {
     confirm_delete_entry:"Really delete the entry from {date}?", status_entry_deleted:"Entry deleted.",
     data_h2:"Data", btn_export_xlsx:"Export to Excel (.xlsx)", btn_export_csv:"Export to CSV (.csv)",
     btn_backup_save:"Save backup (.json)", btn_backup_load:"Load backup (.json)",
+    btn_reset_all:"Delete all data (reset app)",
+    confirm_reset_all:"Really delete ALL data in this app irreversibly? This affects meter readings, meters, tariffs and all settings. Tip: create a backup first via “Save backup (.json)”. This action cannot be undone.",
     csv_sheet_readings:"Meter readings", csv_sheet_consumption:"Consumption per period", csv_col_date:"Date",
     csv_col_days:"Days", csv_col_meter_number:"Meter no.", status_csv_exported:"Exported as CSV (open with Excel).",
     status_loading_excel_module:"Loading Excel module …",
@@ -330,9 +330,7 @@ const I18N = {
   },
   es: {
     app_tagline:"Registra tus lecturas de contadores", theme_toggle_title:"Cambiar modo claro/oscuro",
-    manage_meters_h2:"Gestionar contadores", btn_reset_defaults:"Restaurar contadores predeterminados",
-    status_nothing_to_restore:"Todos los contadores predeterminados ya existen.",
-    status_defaults_restored:"Se restauraron los contadores predeterminados que faltaban.",
+    manage_meters_h2:"Gestionar contadores",
     bidi_checkbox_label:"Contador bidireccional (consumo/inyección)", meter_number_placeholder:"Número de contador",
     add_meter_title:"+ Añadir nuevo contador", meter_name_placeholder:"Nombre, p. ej. bomba de calor",
     meter_unit_placeholder:"Unidad, p. ej. kWh", btn_add_meter:"Añadir contador", delete_meter_title:"Eliminar contador",
@@ -361,6 +359,8 @@ const I18N = {
     confirm_delete_entry:"¿Eliminar realmente la entrada del {date}?", status_entry_deleted:"Entrada eliminada.",
     data_h2:"Datos", btn_export_xlsx:"Exportar a Excel (.xlsx)", btn_export_csv:"Exportar a CSV (.csv)",
     btn_backup_save:"Guardar copia de seguridad (.json)", btn_backup_load:"Cargar copia de seguridad (.json)",
+    btn_reset_all:"Eliminar todos los datos (restablecer app)",
+    confirm_reset_all:"¿Eliminar realmente TODOS los datos de esta app de forma irreversible? Esto afecta a las lecturas, los contadores, las tarifas y todos los ajustes. Consejo: crea antes una copia de seguridad con «Guardar copia de seguridad (.json)». Esta acción no se puede deshacer.",
     csv_sheet_readings:"Lecturas", csv_sheet_consumption:"Consumo por periodo", csv_col_date:"Fecha",
     csv_col_days:"Días", csv_col_meter_number:"N.º de contador", status_csv_exported:"Exportado como CSV (ábrelo con Excel).",
     status_loading_excel_module:"Cargando módulo de Excel …",
@@ -383,8 +383,7 @@ const I18N = {
   },
   zh: {
     app_tagline:"轻松记录你的水电气读数", theme_toggle_title:"切换浅色/深色模式",
-    manage_meters_h2:"管理仪表", btn_reset_defaults:"恢复默认仪表",
-    status_nothing_to_restore:"所有默认仪表均已存在。", status_defaults_restored:"已恢复缺失的默认仪表。",
+    manage_meters_h2:"管理仪表",
     bidi_checkbox_label:"双向计量（购电/馈电）", meter_number_placeholder:"仪表编号",
     add_meter_title:"+ 新建仪表", meter_name_placeholder:"名称，例如：热泵",
     meter_unit_placeholder:"单位，例如：kWh", btn_add_meter:"创建仪表", delete_meter_title:"删除仪表",
@@ -413,6 +412,8 @@ const I18N = {
     confirm_delete_entry:"确定要删除 {date} 的记录吗？", status_entry_deleted:"记录已删除。",
     data_h2:"数据", btn_export_xlsx:"导出为 Excel（.xlsx）", btn_export_csv:"导出为 CSV（.csv）",
     btn_backup_save:"保存备份（.json）", btn_backup_load:"加载备份（.json）",
+    btn_reset_all:"删除所有数据（重置应用）",
+    confirm_reset_all:"确定要不可撤销地删除此应用的所有数据吗？这将影响读数、仪表、费率和所有设置。提示：请先通过“保存备份（.json）”创建备份。此操作无法撤销。",
     csv_sheet_readings:"仪表读数", csv_sheet_consumption:"各周期消耗量", csv_col_date:"日期",
     csv_col_days:"天数", csv_col_meter_number:"仪表编号", status_csv_exported:"已导出为 CSV（可用 Excel 打开）。",
     status_loading_excel_module:"正在加载 Excel 模块……",
@@ -435,9 +436,7 @@ const I18N = {
   },
   ru: {
     app_tagline:"Учёт показаний счётчиков", theme_toggle_title:"Переключить светлую/тёмную тему",
-    manage_meters_h2:"Управление счётчиками", btn_reset_defaults:"Восстановить стандартные счётчики",
-    status_nothing_to_restore:"Все стандартные счётчики уже существуют.",
-    status_defaults_restored:"Отсутствующие стандартные счётчики восстановлены.",
+    manage_meters_h2:"Управление счётчиками",
     bidi_checkbox_label:"Двунаправленный счётчик (потребление/отдача)", meter_number_placeholder:"Номер счётчика",
     add_meter_title:"+ Добавить новый счётчик", meter_name_placeholder:"Название, напр. тепловой насос",
     meter_unit_placeholder:"Единица, напр. кВт·ч", btn_add_meter:"Создать счётчик", delete_meter_title:"Удалить счётчик",
@@ -466,6 +465,8 @@ const I18N = {
     confirm_delete_entry:"Действительно удалить запись за {date}?", status_entry_deleted:"Запись удалена.",
     data_h2:"Данные", btn_export_xlsx:"Экспорт в Excel (.xlsx)", btn_export_csv:"Экспорт в CSV (.csv)",
     btn_backup_save:"Сохранить резервную копию (.json)", btn_backup_load:"Загрузить резервную копию (.json)",
+    btn_reset_all:"Удалить все данные (сбросить приложение)",
+    confirm_reset_all:"Действительно безвозвратно удалить ВСЕ данные этого приложения? Это касается показаний, счётчиков, тарифов и всех настроек. Совет: сначала создайте резервную копию через «Сохранить резервную копию (.json)». Это действие нельзя отменить.",
     csv_sheet_readings:"Показания", csv_sheet_consumption:"Потребление по периодам", csv_col_date:"Дата",
     csv_col_days:"Дни", csv_col_meter_number:"№ счётчика", status_csv_exported:"Экспортировано в CSV (открыть в Excel).",
     status_loading_excel_module:"Загрузка модуля Excel …",
@@ -928,21 +929,13 @@ function deleteMeter(key){
   renderSettings(); renderPrices(); renderFormInputs(); renderAll();
 }
 
-function resetDefaultMeters(){
-  const defaults = seedDefaultUtilities();
-  let restored = false;
-  for(const k in defaults){
-    if(!utilities[k]){
-      utilities[k] = defaults[k];
-      if(!activeKeys.includes(k)) activeKeys.push(k);
-      restored = true;
-    }
-  }
-  if(!restored){ setStatus(t("status_nothing_to_restore")); return; }
-  saveUtilities(); saveActiveKeys();
-  updateActiveUtilities();
-  renderSettings(); renderPrices(); renderFormInputs(); renderAll();
-  setStatus(t("status_defaults_restored"));
+function resetAllData(){
+  if(!confirm(t("confirm_reset_all"))) return;
+  const keys = [LS_DATA, LS_THEME, LS_UTIL, LS_ACTIVE, LS_UTILITIES, LS_METERNR, LS_BIDI,
+                LS_PRICES, LS_PRICES_AB, LS_BASEFEE, LS_CONV_ENABLED, LS_CONVERSION,
+                LS_LANG, LEGACY_LS_CUSTOM];
+  keys.forEach(k => localStorage.removeItem(k));
+  location.reload();
 }
 
 function renderPrices() {
@@ -1500,7 +1493,7 @@ function setLanguage(l){
 /* ---------- Start ------------ */
 document.getElementById("form").addEventListener("submit", addReading);
 document.getElementById("themebtn").addEventListener("click", toggleTheme);
-document.getElementById("resetdefaultsbtn").addEventListener("click", resetDefaultMeters);
+document.getElementById("resetallbtn").addEventListener("click", resetAllData);
 
 document.getElementById("langsel").value = lang;
 document.getElementById("langsel").addEventListener("change", function(){ setLanguage(this.value); });
