@@ -70,6 +70,19 @@
   .card h2{font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
            color:var(--muted); margin-bottom:10px;}
 
+  details.card{padding:0;}
+  details.card > summary{
+    cursor:pointer; list-style:none; padding:14px;
+    font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+  details.card > summary::-webkit-details-marker{display:none;}
+  details.card > summary::after{content:"▾"; font-size:.85rem; transition:transform .15s; flex:none;}
+  details.card:not([open]) > summary::after{transform:rotate(-90deg);}
+  details.card:not([open]) > summary{margin-bottom:0;}
+  details.card > summary:focus-visible{outline:2px solid var(--accent); outline-offset:-2px; border-radius:8px;}
+  details.card > .details-body{padding:0 14px 14px;}
+
   .stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px;}
   .stat{background:var(--accent-soft); border-radius:12px; padding:10px 8px; text-align:center;}
   .stat b{display:block; font-size:1.05rem; font-variant-numeric:tabular-nums;}
@@ -147,15 +160,19 @@
     </div>
   </header>
 
-  <section class="card">
-    <h2 data-i18n="manage_meters_h2"></h2>
-    <div id="settings_toggles" style="display:flex; flex-wrap:wrap; gap:12px; margin-top:8px;"></div>
-  </section>
+  <details class="card" id="section-meters" open>
+    <summary data-i18n="manage_meters_h2"></summary>
+    <div class="details-body">
+      <div id="settings_toggles" style="display:flex; flex-wrap:wrap; gap:12px;"></div>
+    </div>
+  </details>
 
-  <section class="card">
-    <h2 data-i18n="tariffs_h2"></h2>
-    <div id="settings_prices" style="display:flex; flex-wrap:wrap; gap:12px;"></div>
-  </section>
+  <details class="card" id="section-tariffs" open>
+    <summary data-i18n="tariffs_h2"></summary>
+    <div class="details-body">
+      <div id="settings_prices" style="display:flex; flex-wrap:wrap; gap:12px;"></div>
+    </div>
+  </details>
 
   <nav class="seg" id="seg" aria-label="Verbrauchsart wählen"></nav>
 
@@ -201,15 +218,17 @@
   </section>
 
 
-  <section class="card">
-    <h2 data-i18n="data_h2"></h2>
-    <button class="btn secondary" id="xlsxbtn" data-i18n="btn_export_xlsx"></button>
-    <button class="btn secondary" id="csvbtn" data-i18n="btn_export_csv"></button>
-    <button class="btn secondary" id="backupbtn" data-i18n="btn_backup_save"></button>
-    <button class="btn secondary" id="importbtn" data-i18n="btn_backup_load"></button>
-    <input type="file" id="importfile" accept=".json,application/json">
-    <button class="btn secondary" id="resetallbtn" data-i18n="btn_reset_all" style="border-color:var(--danger); color:var(--danger);"></button>
-  </section>
+  <details class="card" id="section-data" open>
+    <summary data-i18n="data_h2"></summary>
+    <div class="details-body">
+      <button class="btn secondary" id="xlsxbtn" data-i18n="btn_export_xlsx"></button>
+      <button class="btn secondary" id="csvbtn" data-i18n="btn_export_csv"></button>
+      <button class="btn secondary" id="backupbtn" data-i18n="btn_backup_save"></button>
+      <button class="btn secondary" id="importbtn" data-i18n="btn_backup_load"></button>
+      <input type="file" id="importfile" accept=".json,application/json">
+      <button class="btn secondary" id="resetallbtn" data-i18n="btn_reset_all" style="border-color:var(--danger); color:var(--danger);"></button>
+    </div>
+  </details>
 
   <footer>
     <span data-i18n="footer_note"></span>
@@ -251,7 +270,7 @@ const I18N = {
     entries_h2:"Einträge", entry_days_since:"{days} Tage seit letzter Ablesung", entry_first_reading:"Erste Ablesung",
     entry_delete_title:"Eintrag löschen", val_meter_change:"Zählerwechsel", list_empty:"Im gewählten Zeitraum gibt es keine Einträge.",
     confirm_delete_entry:"Eintrag vom {date} wirklich löschen?", status_entry_deleted:"Eintrag gelöscht.",
-    data_h2:"Daten", btn_export_xlsx:"Nach Excel exportieren (.xlsx)", btn_export_csv:"Nach CSV exportieren (.csv)",
+    data_h2:"Import / Export / Reset", btn_export_xlsx:"Nach Excel exportieren (.xlsx)", btn_export_csv:"Nach CSV exportieren (.csv)",
     btn_backup_save:"Sicherung speichern (.json)", btn_backup_load:"Sicherung laden (.json)",
     btn_reset_all:"Alle Daten löschen (App zurücksetzen)",
     confirm_reset_all:"Wirklich ALLE Daten dieser App unwiderruflich löschen? Das betrifft Zählerstände, Zähler, Tarife und alle Einstellungen. Tipp: Vorher über „Sicherung speichern (.json)“ ein Backup anlegen. Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -304,7 +323,7 @@ const I18N = {
     entries_h2:"Entries", entry_days_since:"{days} days since last reading", entry_first_reading:"First reading",
     entry_delete_title:"Delete entry", val_meter_change:"Meter replaced", list_empty:"There are no entries in the selected period.",
     confirm_delete_entry:"Really delete the entry from {date}?", status_entry_deleted:"Entry deleted.",
-    data_h2:"Data", btn_export_xlsx:"Export to Excel (.xlsx)", btn_export_csv:"Export to CSV (.csv)",
+    data_h2:"Import / Export / Reset", btn_export_xlsx:"Export to Excel (.xlsx)", btn_export_csv:"Export to CSV (.csv)",
     btn_backup_save:"Save backup (.json)", btn_backup_load:"Load backup (.json)",
     btn_reset_all:"Delete all data (reset app)",
     confirm_reset_all:"Really delete ALL data in this app irreversibly? This affects meter readings, meters, tariffs and all settings. Tip: create a backup first via “Save backup (.json)”. This action cannot be undone.",
@@ -357,7 +376,7 @@ const I18N = {
     entries_h2:"Entradas", entry_days_since:"{days} días desde la última lectura", entry_first_reading:"Primera lectura",
     entry_delete_title:"Eliminar entrada", val_meter_change:"Cambio de contador", list_empty:"No hay entradas en el periodo seleccionado.",
     confirm_delete_entry:"¿Eliminar realmente la entrada del {date}?", status_entry_deleted:"Entrada eliminada.",
-    data_h2:"Datos", btn_export_xlsx:"Exportar a Excel (.xlsx)", btn_export_csv:"Exportar a CSV (.csv)",
+    data_h2:"Importar / Exportar / Reiniciar", btn_export_xlsx:"Exportar a Excel (.xlsx)", btn_export_csv:"Exportar a CSV (.csv)",
     btn_backup_save:"Guardar copia de seguridad (.json)", btn_backup_load:"Cargar copia de seguridad (.json)",
     btn_reset_all:"Eliminar todos los datos (restablecer app)",
     confirm_reset_all:"¿Eliminar realmente TODOS los datos de esta app de forma irreversible? Esto afecta a las lecturas, los contadores, las tarifas y todos los ajustes. Consejo: crea antes una copia de seguridad con «Guardar copia de seguridad (.json)». Esta acción no se puede deshacer.",
@@ -410,7 +429,7 @@ const I18N = {
     entries_h2:"记录", entry_days_since:"距上次读数 {days} 天", entry_first_reading:"首次读数",
     entry_delete_title:"删除记录", val_meter_change:"仪表更换", list_empty:"所选时间段内没有记录。",
     confirm_delete_entry:"确定要删除 {date} 的记录吗？", status_entry_deleted:"记录已删除。",
-    data_h2:"数据", btn_export_xlsx:"导出为 Excel（.xlsx）", btn_export_csv:"导出为 CSV（.csv）",
+    data_h2:"导入 / 导出 / 重置", btn_export_xlsx:"导出为 Excel（.xlsx）", btn_export_csv:"导出为 CSV（.csv）",
     btn_backup_save:"保存备份（.json）", btn_backup_load:"加载备份（.json）",
     btn_reset_all:"删除所有数据（重置应用）",
     confirm_reset_all:"确定要不可撤销地删除此应用的所有数据吗？这将影响读数、仪表、费率和所有设置。提示：请先通过“保存备份（.json）”创建备份。此操作无法撤销。",
@@ -463,7 +482,7 @@ const I18N = {
     entries_h2:"Записи", entry_days_since:"{days} дн. с последнего показания", entry_first_reading:"Первое показание",
     entry_delete_title:"Удалить запись", val_meter_change:"Замена счётчика", list_empty:"В выбранном периоде нет записей.",
     confirm_delete_entry:"Действительно удалить запись за {date}?", status_entry_deleted:"Запись удалена.",
-    data_h2:"Данные", btn_export_xlsx:"Экспорт в Excel (.xlsx)", btn_export_csv:"Экспорт в CSV (.csv)",
+    data_h2:"Импорт / Экспорт / Сброс", btn_export_xlsx:"Экспорт в Excel (.xlsx)", btn_export_csv:"Экспорт в CSV (.csv)",
     btn_backup_save:"Сохранить резервную копию (.json)", btn_backup_load:"Загрузить резервную копию (.json)",
     btn_reset_all:"Удалить все данные (сбросить приложение)",
     confirm_reset_all:"Действительно безвозвратно удалить ВСЕ данные этого приложения? Это касается показаний, счётчиков, тарифов и всех настроек. Совет: сначала создайте резервную копию через «Сохранить резервную копию (.json)». Это действие нельзя отменить.",
@@ -696,18 +715,42 @@ function computePeriodValue(a,b){
 }
 function computeConsumption(){
   const periods = [];
+  const lastSeen = {}; // key -> letzte Ablese-Zeile mit einem Wert für diesen Zähler
+  if(readings.length){
+    const first = readings[0];
+    for(const k in utilities){
+      if(first[k] !== null && first[k] !== undefined) lastSeen[k] = first;
+      if(bidirectional.includes(k) && first[k+"_ab"] !== null && first[k+"_ab"] !== undefined) lastSeen[k+"_ab"] = first;
+    }
+  }
   for(let i=1; i<readings.length; i++){
     const prev = readings[i-1], cur = readings[i];
     const row = {datum:cur.datum, tage:daysBetween(prev.datum, cur.datum)};
     for(const k in utilities){
-      const r1 = computePeriodValue(prev[k], cur[k]);
-      row[k] = r1.val; row[k+"_wechsel"] = r1.wechsel;
+      const prevRow = lastSeen[k];
+      if(cur[k] !== null && cur[k] !== undefined && prevRow){
+        const r1 = computePeriodValue(prevRow[k], cur[k]);
+        row[k] = r1.val; row[k+"_wechsel"] = r1.wechsel;
+        row[k+"_tage"] = daysBetween(prevRow.datum, cur.datum);
+      }else{
+        row[k] = null; row[k+"_wechsel"] = false;
+      }
       if(bidirectional.includes(k)){
-        const r2 = computePeriodValue(prev[k+"_ab"], cur[k+"_ab"]);
-        row[k+"_ab"] = r2.val; row[k+"_ab_wechsel"] = r2.wechsel;
+        const prevRowAb = lastSeen[k+"_ab"];
+        if(cur[k+"_ab"] !== null && cur[k+"_ab"] !== undefined && prevRowAb){
+          const r2 = computePeriodValue(prevRowAb[k+"_ab"], cur[k+"_ab"]);
+          row[k+"_ab"] = r2.val; row[k+"_ab_wechsel"] = r2.wechsel;
+          row[k+"_ab_tage"] = daysBetween(prevRowAb.datum, cur.datum);
+        }else{
+          row[k+"_ab"] = null; row[k+"_ab_wechsel"] = false;
+        }
       }
     }
     periods.push(row);
+    for(const k in utilities){
+      if(cur[k] !== null && cur[k] !== undefined) lastSeen[k] = cur;
+      if(bidirectional.includes(k) && cur[k+"_ab"] !== null && cur[k+"_ab"] !== undefined) lastSeen[k+"_ab"] = cur;
+    }
   }
   return periods;
 }
@@ -1096,11 +1139,11 @@ function renderStats(){
     const rows = per.filter(p => p[currentUtil] !== null);
     if(!rows.length){ box.innerHTML = ""; return; }
     const total = rows.reduce((s,p)=> s+p[currentUtil], 0);
-    const days  = rows.reduce((s,p)=> s+p.tage, 0);
+    const days  = rows.reduce((s,p)=> s+(p[currentUtil+"_tage"] !== undefined ? p[currentUtil+"_tage"] : p.tage), 0);
     const last  = rows[rows.length-1];
     let html =
       stat(fmt(days ? total/days : 0, 2) + " " + u, t("stat_avg_per_day")) +
-      stat(fmt(last[currentUtil]) + " " + u, t("stat_last_period", {days: last.tage})) +
+      stat(fmt(last[currentUtil]) + " " + u, t("stat_last_period", {days: (last[currentUtil+"_tage"] !== undefined ? last[currentUtil+"_tage"] : last.tage)})) +
       stat(fmt(total) + " " + u, t("stat_total_recorded"));
     const price = prices[currentUtil];
     const bf = baseFeeInfo(currentUtil, days);
@@ -1124,7 +1167,7 @@ function renderStats(){
     if(!rowsB.length && !rowsAb.length){ box.innerHTML = ""; return; }
     const totalB = rowsB.reduce((s,p)=> s+p[currentUtil], 0);
     const totalAb = rowsAb.reduce((s,p)=> s+p[currentUtil+"_ab"], 0);
-    const days = (rowsB.length ? rowsB : rowsAb).reduce((s,p)=> s+p.tage, 0);
+    const days = (rowsB.length ? rowsB : rowsAb).reduce((s,p)=> s+(p[currentUtil+"_tage"] !== undefined ? p[currentUtil+"_tage"] : p.tage), 0);
     const netto = totalB - totalAb;
     let html =
       stat(fmt(totalB) + " " + u, t("stat_bezug_total")) +
@@ -1518,6 +1561,18 @@ document.getElementById("btn_filter_jahr").addEventListener("click", () => setQu
 document.getElementById("btn_filter_letztesjahr").addEventListener("click", () => setQuickFilter('letztesJahr'));
 
 document.getElementById("f_datum").value = new Date().toISOString().slice(0,10);
+
+["section-meters", "section-tariffs", "section-data"].forEach(function(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  const lsKey = "lml_" + id;
+  const saved = localStorage.getItem(lsKey);
+  if(saved === "closed") el.removeAttribute("open");
+  else if(saved === "open") el.setAttribute("open", "");
+  el.addEventListener("toggle", function(){
+    localStorage.setItem(lsKey, el.open ? "open" : "closed");
+  });
+});
 
 applyStaticTranslations();
 renderSettings();
