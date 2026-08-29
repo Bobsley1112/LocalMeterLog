@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>">
 <link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;LocalMeterLog&quot;,&quot;short_name&quot;:&quot;MeterLog&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#12151a&quot;,&quot;theme_color&quot;:&quot;#12151a&quot;}">
 <title>LocalMeterLog</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root {
     --bg:#f2f4f7; --card:#ffffff; --text:#1c2430; --muted:#66707f;
@@ -227,6 +228,22 @@
       <button class="btn secondary" id="importbtn" data-i18n="btn_backup_load"></button>
       <input type="file" id="importfile" accept=".json,application/json">
       <button class="btn secondary" id="resetallbtn" data-i18n="btn_reset_all" style="border-color:var(--danger); color:var(--danger);"></button>
+
+      <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--line);">
+        <h3 style="font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px;" data-i18n="gdrive_section_title"></h3>
+        <p style="font-size:.78rem; color:var(--muted); margin:0 0 10px;" data-i18n="gdrive_intro"></p>
+        <label for="gdrive_client_id" data-i18n="gdrive_client_id_label"></label>
+        <input type="text" id="gdrive_client_id" data-i18n-placeholder="gdrive_client_id_placeholder">
+        <button type="button" class="btn secondary" id="gdriveconnectbtn" data-i18n="btn_gdrive_connect"></button>
+        <div id="gdrive_status" style="font-size:.78rem; color:var(--muted); margin:8px 0;"></div>
+        <label class="bidilabel" style="margin-bottom:8px;">
+          <input type="checkbox" id="gdrive_autosave_toggle">
+          <span data-i18n="gdrive_autosave_label"></span>
+        </label>
+        <button type="button" class="btn secondary" id="gdrivesavebtn" data-i18n="btn_gdrive_save"></button>
+        <button type="button" class="btn secondary" id="gdriveloadbtn" data-i18n="btn_gdrive_load"></button>
+        <button type="button" class="btn secondary" id="gdrivedisconnectbtn" data-i18n="btn_gdrive_disconnect"></button>
+      </div>
     </div>
   </details>
 
@@ -274,6 +291,20 @@ const I18N = {
     btn_backup_save:"Sicherung speichern (.json)", btn_backup_load:"Sicherung laden (.json)",
     btn_reset_all:"Alle Daten löschen (App zurücksetzen)",
     confirm_reset_all:"Wirklich ALLE Daten dieser App unwiderruflich löschen? Das betrifft Zählerstände, Zähler, Tarife und alle Einstellungen. Tipp: Vorher über „Sicherung speichern (.json)“ ein Backup anlegen. Diese Aktion kann nicht rückgängig gemacht werden.",
+    gdrive_section_title:"Google Drive", gdrive_intro:"Automatisches Speichern und Laden über dein eigenes Google-Konto. Funktioniert nur, wenn diese Seite über eine echte Internetadresse aufgerufen wird (z. B. GitHub Pages) – nicht als lokal geöffnete Datei.",
+    gdrive_client_id_label:"Google Client-ID", gdrive_client_id_placeholder:"z. B. 123456789-abc.apps.googleusercontent.com",
+    btn_gdrive_connect:"Mit Google Drive verbinden", gdrive_autosave_label:"Automatisch bei jeder Änderung in Google Drive sichern",
+    btn_gdrive_save:"Jetzt in Google Drive speichern", btn_gdrive_load:"Aus Google Drive laden",
+    btn_gdrive_disconnect:"Verbindung trennen",
+    gdrive_status_disconnected:"Nicht verbunden", gdrive_status_connected:"Verbunden",
+    status_gdrive_need_client_id:"Bitte zuerst eine Google Client-ID eintragen.",
+    status_gdrive_lib_not_ready:"Google-Anmeldedienst konnte nicht geladen werden. Internetverbindung prüfen und erneut versuchen.",
+    status_gdrive_auth_error:"Anmeldung bei Google fehlgeschlagen oder abgebrochen.",
+    status_gdrive_connected:"Mit Google Drive verbunden.", status_gdrive_not_connected:"Bitte zuerst mit Google Drive verbinden.",
+    status_gdrive_saved:"In Google Drive gespeichert.", status_gdrive_loaded:"Aus Google Drive geladen.",
+    status_gdrive_no_file:"In Google Drive wurde noch keine Sicherung gefunden.",
+    status_gdrive_expired:"Google-Anmeldung abgelaufen. Bitte erneut verbinden.",
+    status_gdrive_error:"Fehler bei Google Drive:", status_gdrive_disconnected_msg:"Verbindung zu Google Drive getrennt.",
     csv_sheet_readings:"Zählerstände", csv_sheet_consumption:"Verbrauch je Zeitraum", csv_col_date:"Datum",
     csv_col_days:"Tage", csv_col_meter_number:"Zähler-Nr.", status_csv_exported:"Als CSV exportiert (in Excel zu öffnen).",
     status_loading_excel_module:"Lade Excel-Modul …",
@@ -327,6 +358,20 @@ const I18N = {
     btn_backup_save:"Save backup (.json)", btn_backup_load:"Load backup (.json)",
     btn_reset_all:"Delete all data (reset app)",
     confirm_reset_all:"Really delete ALL data in this app irreversibly? This affects meter readings, meters, tariffs and all settings. Tip: create a backup first via “Save backup (.json)”. This action cannot be undone.",
+    gdrive_section_title:"Google Drive", gdrive_intro:"Automatic save and load via your own Google account. Only works when this page is opened via a real web address (e.g. GitHub Pages) – not as a locally opened file.",
+    gdrive_client_id_label:"Google Client ID", gdrive_client_id_placeholder:"e.g. 123456789-abc.apps.googleusercontent.com",
+    btn_gdrive_connect:"Connect to Google Drive", gdrive_autosave_label:"Automatically save to Google Drive on every change",
+    btn_gdrive_save:"Save to Google Drive now", btn_gdrive_load:"Load from Google Drive",
+    btn_gdrive_disconnect:"Disconnect",
+    gdrive_status_disconnected:"Not connected", gdrive_status_connected:"Connected",
+    status_gdrive_need_client_id:"Please enter a Google Client ID first.",
+    status_gdrive_lib_not_ready:"Google sign-in service could not be loaded. Check your internet connection and try again.",
+    status_gdrive_auth_error:"Google sign-in failed or was cancelled.",
+    status_gdrive_connected:"Connected to Google Drive.", status_gdrive_not_connected:"Please connect to Google Drive first.",
+    status_gdrive_saved:"Saved to Google Drive.", status_gdrive_loaded:"Loaded from Google Drive.",
+    status_gdrive_no_file:"No backup found in Google Drive yet.",
+    status_gdrive_expired:"Google sign-in expired. Please reconnect.",
+    status_gdrive_error:"Google Drive error:", status_gdrive_disconnected_msg:"Disconnected from Google Drive.",
     csv_sheet_readings:"Meter readings", csv_sheet_consumption:"Consumption per period", csv_col_date:"Date",
     csv_col_days:"Days", csv_col_meter_number:"Meter no.", status_csv_exported:"Exported as CSV (open with Excel).",
     status_loading_excel_module:"Loading Excel module …",
@@ -380,6 +425,20 @@ const I18N = {
     btn_backup_save:"Guardar copia de seguridad (.json)", btn_backup_load:"Cargar copia de seguridad (.json)",
     btn_reset_all:"Eliminar todos los datos (restablecer app)",
     confirm_reset_all:"¿Eliminar realmente TODOS los datos de esta app de forma irreversible? Esto afecta a las lecturas, los contadores, las tarifas y todos los ajustes. Consejo: crea antes una copia de seguridad con «Guardar copia de seguridad (.json)». Esta acción no se puede deshacer.",
+    gdrive_section_title:"Google Drive", gdrive_intro:"Guardado y carga automáticos con tu propia cuenta de Google. Solo funciona si esta página se abre mediante una dirección web real (p. ej. GitHub Pages), no como archivo abierto localmente.",
+    gdrive_client_id_label:"ID de cliente de Google", gdrive_client_id_placeholder:"p. ej. 123456789-abc.apps.googleusercontent.com",
+    btn_gdrive_connect:"Conectar con Google Drive", gdrive_autosave_label:"Guardar automáticamente en Google Drive con cada cambio",
+    btn_gdrive_save:"Guardar ahora en Google Drive", btn_gdrive_load:"Cargar desde Google Drive",
+    btn_gdrive_disconnect:"Desconectar",
+    gdrive_status_disconnected:"No conectado", gdrive_status_connected:"Conectado",
+    status_gdrive_need_client_id:"Introduce primero un ID de cliente de Google.",
+    status_gdrive_lib_not_ready:"No se pudo cargar el servicio de inicio de sesión de Google. Comprueba tu conexión a internet e inténtalo de nuevo.",
+    status_gdrive_auth_error:"El inicio de sesión con Google falló o se canceló.",
+    status_gdrive_connected:"Conectado a Google Drive.", status_gdrive_not_connected:"Conéctate primero a Google Drive.",
+    status_gdrive_saved:"Guardado en Google Drive.", status_gdrive_loaded:"Cargado desde Google Drive.",
+    status_gdrive_no_file:"Aún no se encontró ninguna copia de seguridad en Google Drive.",
+    status_gdrive_expired:"La sesión de Google ha caducado. Vuelve a conectar.",
+    status_gdrive_error:"Error de Google Drive:", status_gdrive_disconnected_msg:"Desconectado de Google Drive.",
     csv_sheet_readings:"Lecturas", csv_sheet_consumption:"Consumo por periodo", csv_col_date:"Fecha",
     csv_col_days:"Días", csv_col_meter_number:"N.º de contador", status_csv_exported:"Exportado como CSV (ábrelo con Excel).",
     status_loading_excel_module:"Cargando módulo de Excel …",
@@ -433,6 +492,20 @@ const I18N = {
     btn_backup_save:"保存备份（.json）", btn_backup_load:"加载备份（.json）",
     btn_reset_all:"删除所有数据（重置应用）",
     confirm_reset_all:"确定要不可撤销地删除此应用的所有数据吗？这将影响读数、仪表、费率和所有设置。提示：请先通过“保存备份（.json）”创建备份。此操作无法撤销。",
+    gdrive_section_title:"Google 云端硬盘", gdrive_intro:"通过你自己的 Google 账号自动保存和加载。仅当此页面通过真实网址（例如 GitHub Pages）打开时才有效——本地打开的文件无法使用此功能。",
+    gdrive_client_id_label:"Google 客户端 ID", gdrive_client_id_placeholder:"例如 123456789-abc.apps.googleusercontent.com",
+    btn_gdrive_connect:"连接 Google 云端硬盘", gdrive_autosave_label:"每次更改时自动保存到 Google 云端硬盘",
+    btn_gdrive_save:"立即保存到 Google 云端硬盘", btn_gdrive_load:"从 Google 云端硬盘加载",
+    btn_gdrive_disconnect:"断开连接",
+    gdrive_status_disconnected:"未连接", gdrive_status_connected:"已连接",
+    status_gdrive_need_client_id:"请先输入 Google 客户端 ID。",
+    status_gdrive_lib_not_ready:"无法加载 Google 登录服务。请检查网络连接后重试。",
+    status_gdrive_auth_error:"Google 登录失败或已取消。",
+    status_gdrive_connected:"已连接 Google 云端硬盘。", status_gdrive_not_connected:"请先连接 Google 云端硬盘。",
+    status_gdrive_saved:"已保存到 Google 云端硬盘。", status_gdrive_loaded:"已从 Google 云端硬盘加载。",
+    status_gdrive_no_file:"Google 云端硬盘中尚未找到备份。",
+    status_gdrive_expired:"Google 登录已过期，请重新连接。",
+    status_gdrive_error:"Google 云端硬盘错误：", status_gdrive_disconnected_msg:"已断开与 Google 云端硬盘的连接。",
     csv_sheet_readings:"仪表读数", csv_sheet_consumption:"各周期消耗量", csv_col_date:"日期",
     csv_col_days:"天数", csv_col_meter_number:"仪表编号", status_csv_exported:"已导出为 CSV（可用 Excel 打开）。",
     status_loading_excel_module:"正在加载 Excel 模块……",
@@ -486,6 +559,20 @@ const I18N = {
     btn_backup_save:"Сохранить резервную копию (.json)", btn_backup_load:"Загрузить резервную копию (.json)",
     btn_reset_all:"Удалить все данные (сбросить приложение)",
     confirm_reset_all:"Действительно безвозвратно удалить ВСЕ данные этого приложения? Это касается показаний, счётчиков, тарифов и всех настроек. Совет: сначала создайте резервную копию через «Сохранить резервную копию (.json)». Это действие нельзя отменить.",
+    gdrive_section_title:"Google Диск", gdrive_intro:"Автоматическое сохранение и загрузка через ваш собственный аккаунт Google. Работает только если эта страница открыта по настоящему веб-адресу (например, GitHub Pages) — не как локально открытый файл.",
+    gdrive_client_id_label:"Client ID Google", gdrive_client_id_placeholder:"напр. 123456789-abc.apps.googleusercontent.com",
+    btn_gdrive_connect:"Подключить Google Диск", gdrive_autosave_label:"Автоматически сохранять на Google Диск при каждом изменении",
+    btn_gdrive_save:"Сохранить на Google Диск сейчас", btn_gdrive_load:"Загрузить с Google Диска",
+    btn_gdrive_disconnect:"Отключить",
+    gdrive_status_disconnected:"Не подключено", gdrive_status_connected:"Подключено",
+    status_gdrive_need_client_id:"Сначала введите Client ID Google.",
+    status_gdrive_lib_not_ready:"Не удалось загрузить сервис входа Google. Проверьте подключение к интернету и попробуйте снова.",
+    status_gdrive_auth_error:"Вход через Google не удался или был отменён.",
+    status_gdrive_connected:"Подключено к Google Диску.", status_gdrive_not_connected:"Сначала подключитесь к Google Диску.",
+    status_gdrive_saved:"Сохранено на Google Диск.", status_gdrive_loaded:"Загружено с Google Диска.",
+    status_gdrive_no_file:"Резервная копия на Google Диске пока не найдена.",
+    status_gdrive_expired:"Сеанс входа Google истёк. Подключитесь снова.",
+    status_gdrive_error:"Ошибка Google Диска:", status_gdrive_disconnected_msg:"Отключено от Google Диска.",
     csv_sheet_readings:"Показания", csv_sheet_consumption:"Потребление по периодам", csv_col_date:"Дата",
     csv_col_days:"Дни", csv_col_meter_number:"№ счётчика", status_csv_exported:"Экспортировано в CSV (открыть в Excel).",
     status_loading_excel_module:"Загрузка модуля Excel …",
@@ -521,6 +608,7 @@ function applyStaticTranslations(){
     const s = t(el.getAttribute("data-i18n-title"));
     el.title = s; el.setAttribute("aria-label", s);
   });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => el.placeholder = t(el.getAttribute("data-i18n-placeholder")));
 }
 
 /* ================= Zähler-Grunddaten ================= */
@@ -581,15 +669,15 @@ let baseFees = JSON.parse(localStorage.getItem(LS_BASEFEE)) || {};
 let conversionEnabled = JSON.parse(localStorage.getItem(LS_CONV_ENABLED)) || [];
 let conversion = JSON.parse(localStorage.getItem(LS_CONVERSION)) || {};
 
-function saveUtilities(){ localStorage.setItem(LS_UTILITIES, JSON.stringify(utilities)); }
-function saveActiveKeys(){ localStorage.setItem(LS_ACTIVE, JSON.stringify(activeKeys)); }
-function saveBidirectional(){ localStorage.setItem(LS_BIDI, JSON.stringify(bidirectional)); }
-function saveMeterNumbers(){ localStorage.setItem(LS_METERNR, JSON.stringify(meterNumbers)); }
-function savePrices(){ localStorage.setItem(LS_PRICES, JSON.stringify(prices)); }
-function savePricesAb(){ localStorage.setItem(LS_PRICES_AB, JSON.stringify(pricesAb)); }
-function saveBaseFees(){ localStorage.setItem(LS_BASEFEE, JSON.stringify(baseFees)); }
-function saveConversionEnabled(){ localStorage.setItem(LS_CONV_ENABLED, JSON.stringify(conversionEnabled)); }
-function saveConversionData(){ localStorage.setItem(LS_CONVERSION, JSON.stringify(conversion)); }
+function saveUtilities(){ localStorage.setItem(LS_UTILITIES, JSON.stringify(utilities)); scheduleGDriveAutoSave(); }
+function saveActiveKeys(){ localStorage.setItem(LS_ACTIVE, JSON.stringify(activeKeys)); scheduleGDriveAutoSave(); }
+function saveBidirectional(){ localStorage.setItem(LS_BIDI, JSON.stringify(bidirectional)); scheduleGDriveAutoSave(); }
+function saveMeterNumbers(){ localStorage.setItem(LS_METERNR, JSON.stringify(meterNumbers)); scheduleGDriveAutoSave(); }
+function savePrices(){ localStorage.setItem(LS_PRICES, JSON.stringify(prices)); scheduleGDriveAutoSave(); }
+function savePricesAb(){ localStorage.setItem(LS_PRICES_AB, JSON.stringify(pricesAb)); scheduleGDriveAutoSave(); }
+function saveBaseFees(){ localStorage.setItem(LS_BASEFEE, JSON.stringify(baseFees)); scheduleGDriveAutoSave(); }
+function saveConversionEnabled(){ localStorage.setItem(LS_CONV_ENABLED, JSON.stringify(conversionEnabled)); scheduleGDriveAutoSave(); }
+function saveConversionData(){ localStorage.setItem(LS_CONVERSION, JSON.stringify(conversion)); scheduleGDriveAutoSave(); }
 
 /* ---------- Hilfsfunktionen ---------- */
 function parseNumber(t){
@@ -707,7 +795,7 @@ function sanitize(raw){
   out.sort((a,b)=> a.datum < b.datum ? -1 : 1);
   return out;
 }
-function saveData(){ localStorage.setItem(LS_DATA, JSON.stringify(readings)); }
+function saveData(){ localStorage.setItem(LS_DATA, JSON.stringify(readings)); scheduleGDriveAutoSave(); }
 function computePeriodValue(a,b){
   if(a === null || b === null || a === undefined || b === undefined) return {val:null, wechsel:false};
   if(b - a < 0) return {val:null, wechsel:true};
@@ -1375,6 +1463,143 @@ function tariffRows(){
   return rows;
 }
 
+/* ---------- Google Drive ---------- */
+const LS_GDRIVE_CLIENT_ID = "lml_gdrive_client_id", LS_GDRIVE_FILE_ID = "lml_gdrive_file_id",
+      LS_GDRIVE_AUTOSAVE = "lml_gdrive_autosave";
+const GDRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+const GDRIVE_FILENAME = "LocalMeterLog-Sicherung.json";
+
+let gdriveClientId = localStorage.getItem(LS_GDRIVE_CLIENT_ID) || "";
+let gdriveFileId = localStorage.getItem(LS_GDRIVE_FILE_ID) || null;
+let gdriveAutoSave = localStorage.getItem(LS_GDRIVE_AUTOSAVE) === "true";
+let gdriveAccessToken = null;
+let gdriveTokenClient = null;
+let gdriveAutoSaveTimer = null;
+
+function updateGDriveUI(){
+  const el = document.getElementById("gdrive_status");
+  if(el) el.textContent = gdriveAccessToken ? t("gdrive_status_connected") : t("gdrive_status_disconnected");
+}
+
+function initGoogleDriveClient(){
+  if(!(window.google && google.accounts && google.accounts.oauth2)) return false;
+  if(!gdriveClientId) return false;
+  gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: gdriveClientId,
+    scope: GDRIVE_SCOPE,
+    callback: (resp) => {
+      if(resp.error){ setStatus(t("status_gdrive_auth_error")); return; }
+      gdriveAccessToken = resp.access_token;
+      updateGDriveUI();
+      setStatus(t("status_gdrive_connected"));
+    }
+  });
+  return true;
+}
+
+function connectGoogleDrive(){
+  const idInput = (document.getElementById("gdrive_client_id").value || "").trim();
+  if(!idInput){ setStatus(t("status_gdrive_need_client_id")); return; }
+  gdriveClientId = idInput;
+  localStorage.setItem(LS_GDRIVE_CLIENT_ID, gdriveClientId);
+  if(!gdriveTokenClient && !initGoogleDriveClient()){
+    setStatus(t("status_gdrive_lib_not_ready"));
+    return;
+  }
+  gdriveTokenClient.requestAccessToken({prompt: gdriveAccessToken ? "" : "consent"});
+}
+
+function disconnectGoogleDrive(){
+  if(gdriveAccessToken && window.google && google.accounts && google.accounts.oauth2){
+    google.accounts.oauth2.revoke(gdriveAccessToken, () => {});
+  }
+  gdriveAccessToken = null;
+  updateGDriveUI();
+  setStatus(t("status_gdrive_disconnected_msg"));
+}
+
+async function gdriveFindFile(){
+  const q = encodeURIComponent(`name='${GDRIVE_FILENAME}' and trashed=false`);
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name)`, {
+    headers: {Authorization: "Bearer " + gdriveAccessToken}
+  });
+  if(res.status === 401) throw {expired:true};
+  if(!res.ok) throw new Error("list " + res.status);
+  const data = await res.json();
+  return (data.files && data.files[0]) ? data.files[0] : null;
+}
+
+async function saveToGoogleDrive(){
+  if(!gdriveAccessToken){ setStatus(t("status_gdrive_not_connected")); return; }
+  try{
+    let fileId = gdriveFileId;
+    if(!fileId){
+      const existing = await gdriveFindFile();
+      if(existing) fileId = existing.id;
+    }
+    const content = JSON.stringify(buildBackupPayload(), null, 2);
+    const metadata = {name: GDRIVE_FILENAME, mimeType: "application/json"};
+    const boundary = "-------localmeterlog" + Date.now();
+    const body =
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+      `--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n--${boundary}--`;
+    const url = fileId
+      ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`
+      : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+    const res = await fetch(url, {
+      method: fileId ? "PATCH" : "POST",
+      headers: {Authorization: "Bearer " + gdriveAccessToken, "Content-Type": `multipart/related; boundary=${boundary}`},
+      body
+    });
+    if(res.status === 401){ gdriveAccessToken = null; updateGDriveUI(); setStatus(t("status_gdrive_expired")); return; }
+    if(!res.ok) throw new Error("upload " + res.status);
+    const data = await res.json();
+    gdriveFileId = data.id;
+    localStorage.setItem(LS_GDRIVE_FILE_ID, gdriveFileId);
+    setStatus(t("status_gdrive_saved"));
+    flashButton("gdrivesavebtn");
+  }catch(e){
+    if(e && e.expired){ gdriveAccessToken = null; updateGDriveUI(); setStatus(t("status_gdrive_expired")); return; }
+    setStatus(t("status_gdrive_error") + " " + (e.message || e));
+  }
+}
+
+async function loadFromGoogleDrive(){
+  if(!gdriveAccessToken){ setStatus(t("status_gdrive_not_connected")); return; }
+  try{
+    let fileId = gdriveFileId;
+    if(!fileId){
+      const existing = await gdriveFindFile();
+      if(!existing){ setStatus(t("status_gdrive_no_file")); return; }
+      fileId = existing.id;
+      gdriveFileId = fileId;
+      localStorage.setItem(LS_GDRIVE_FILE_ID, fileId);
+    }
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+      headers: {Authorization: "Bearer " + gdriveAccessToken}
+    });
+    if(res.status === 401){ gdriveAccessToken = null; updateGDriveUI(); setStatus(t("status_gdrive_expired")); return; }
+    if(!res.ok) throw new Error("download " + res.status);
+    const text = await res.text();
+    const result = applyBackupJSON(text);
+    if(!result.ok){
+      alert(result.error === "invalid_json" ? t("status_backup_invalid_json") : t("status_backup_no_entries"));
+      return;
+    }
+    setStatus(t("status_gdrive_loaded") + " (" + t("status_import_done", {added: result.added}) +
+               (result.replaced ? t("status_import_replaced_suffix", {replaced: result.replaced}) : ".") + ")");
+    flashButton("gdriveloadbtn");
+  }catch(e){
+    setStatus(t("status_gdrive_error") + " " + (e.message || e));
+  }
+}
+
+function scheduleGDriveAutoSave(){
+  if(!gdriveAutoSave || !gdriveAccessToken) return;
+  clearTimeout(gdriveAutoSaveTimer);
+  gdriveAutoSaveTimer = setTimeout(saveToGoogleDrive, 2000);
+}
+
 /* ---------- Export / Import ---------- */
 function download(name, blob){
   const a = document.createElement("a");
@@ -1383,63 +1608,73 @@ function download(name, blob){
   document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 800);
 }
+function buildBackupPayload(){
+  return { version: 4, readings, utilities, meterNumbers, bidirectional, activeKeys, prices, pricesAb, baseFees, conversionEnabled, conversion };
+}
 function exportBackup(){
   if(!readings.length){ setStatus(t("status_no_data")); return; }
-  const payload = { version: 4, readings, utilities, meterNumbers, bidirectional, activeKeys, prices, pricesAb, baseFees, conversionEnabled, conversion };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+  const blob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], {type:"application/json"});
   download("verbrauchsdaten.json", blob);
   setStatus(t("status_backup_created"));
   flashButton("backupbtn");
 }
+function applyBackupJSON(text){
+  let raw;
+  try{ raw = JSON.parse(text); }
+  catch(e){ return {ok:false, error:"invalid_json"}; }
+
+  let rawReadings, settings = null;
+  if(Array.isArray(raw)){
+    rawReadings = raw;
+  }else if(raw && Array.isArray(raw.readings)){
+    rawReadings = raw.readings;
+    settings = raw;
+  }else{
+    return {ok:false, error:"no_entries"};
+  }
+
+  if(settings){
+    if(settings.utilities) utilities = Object.assign({}, utilities, settings.utilities);
+    else if(settings.customUtilities) utilities = Object.assign({}, utilities, settings.customUtilities);
+    meterNumbers = Object.assign({}, meterNumbers, settings.meterNumbers || {});
+    bidirectional = Array.from(new Set([...bidirectional, ...(settings.bidirectional || [])]));
+    prices = Object.assign({}, prices, settings.prices || {});
+    pricesAb = Object.assign({}, pricesAb, settings.pricesAb || {});
+    baseFees = Object.assign({}, baseFees, settings.baseFees || {});
+    conversion = Object.assign({}, conversion, settings.conversion || {});
+    conversionEnabled = Array.from(new Set([...conversionEnabled, ...(settings.conversionEnabled || [])]));
+    if(Array.isArray(settings.activeKeys)) activeKeys = Array.from(new Set([...activeKeys, ...settings.activeKeys.filter(k => utilities[k])]));
+    saveUtilities(); saveMeterNumbers(); saveBidirectional(); savePrices(); savePricesAb(); saveBaseFees(); saveActiveKeys();
+    saveConversionEnabled(); saveConversionData();
+    updateActiveUtilities();
+    if (!activeKeys.includes(currentUtil)) {
+      currentUtil = activeKeys[0];
+      localStorage.setItem(LS_UTIL, currentUtil);
+    }
+  }
+
+  const neu = sanitize(rawReadings);
+  if(!neu.length) return {ok:false, error:"no_entries"};
+  let added = 0, replaced = 0;
+  for(const n of neu){
+    const ex = readings.find(r => r.datum === n.datum);
+    if(ex){ Object.assign(ex, n); replaced++; }
+    else { readings.push(n); added++; }
+  }
+  readings.sort((a,b)=> a.datum < b.datum ? -1 : 1);
+  saveData();
+  renderSettings(); renderPrices(); renderFormInputs(); renderAll();
+  return {ok:true, added, replaced};
+}
 function importBackup(file){
   const fr = new FileReader();
   fr.onload = () => {
-    let raw;
-    try{ raw = JSON.parse(fr.result); }
-    catch(e){ alert(t("status_backup_invalid_json")); return; }
-
-    let rawReadings, settings = null;
-    if(Array.isArray(raw)){
-      rawReadings = raw;
-    }else if(raw && Array.isArray(raw.readings)){
-      rawReadings = raw.readings;
-      settings = raw;
-    }else{
-      alert(t("status_backup_no_entries")); return;
+    const result = applyBackupJSON(fr.result);
+    if(!result.ok){
+      alert(result.error === "invalid_json" ? t("status_backup_invalid_json") : t("status_backup_no_entries"));
+      return;
     }
-
-    if(settings){
-      if(settings.utilities) utilities = Object.assign({}, utilities, settings.utilities);
-      else if(settings.customUtilities) utilities = Object.assign({}, utilities, settings.customUtilities);
-      meterNumbers = Object.assign({}, meterNumbers, settings.meterNumbers || {});
-      bidirectional = Array.from(new Set([...bidirectional, ...(settings.bidirectional || [])]));
-      prices = Object.assign({}, prices, settings.prices || {});
-      pricesAb = Object.assign({}, pricesAb, settings.pricesAb || {});
-      baseFees = Object.assign({}, baseFees, settings.baseFees || {});
-      conversion = Object.assign({}, conversion, settings.conversion || {});
-      conversionEnabled = Array.from(new Set([...conversionEnabled, ...(settings.conversionEnabled || [])]));
-      if(Array.isArray(settings.activeKeys)) activeKeys = Array.from(new Set([...activeKeys, ...settings.activeKeys.filter(k => utilities[k])]));
-      saveUtilities(); saveMeterNumbers(); saveBidirectional(); savePrices(); savePricesAb(); saveBaseFees(); saveActiveKeys();
-      saveConversionEnabled(); saveConversionData();
-      updateActiveUtilities();
-      if (!activeKeys.includes(currentUtil)) {
-        currentUtil = activeKeys[0];
-        localStorage.setItem(LS_UTIL, currentUtil);
-      }
-    }
-
-    const neu = sanitize(rawReadings);
-    if(!neu.length){ alert(t("status_backup_no_entries")); return; }
-    let added = 0, replaced = 0;
-    for(const n of neu){
-      const ex = readings.find(r => r.datum === n.datum);
-      if(ex){ Object.assign(ex, n); replaced++; }
-      else { readings.push(n); added++; }
-    }
-    readings.sort((a,b)=> a.datum < b.datum ? -1 : 1);
-    saveData();
-    renderSettings(); renderPrices(); renderFormInputs(); renderAll();
-    setStatus(t("status_import_done", {added}) + (replaced ? t("status_import_replaced_suffix", {replaced}) : "."));
+    setStatus(t("status_import_done", {added: result.added}) + (result.replaced ? t("status_import_replaced_suffix", {replaced: result.replaced}) : "."));
     flashButton("importbtn");
   };
   fr.readAsText(file);
@@ -1537,6 +1772,18 @@ function setLanguage(l){
 document.getElementById("form").addEventListener("submit", addReading);
 document.getElementById("themebtn").addEventListener("click", toggleTheme);
 document.getElementById("resetallbtn").addEventListener("click", resetAllData);
+
+document.getElementById("gdriveconnectbtn").addEventListener("click", connectGoogleDrive);
+document.getElementById("gdrivesavebtn").addEventListener("click", saveToGoogleDrive);
+document.getElementById("gdriveloadbtn").addEventListener("click", loadFromGoogleDrive);
+document.getElementById("gdrivedisconnectbtn").addEventListener("click", disconnectGoogleDrive);
+document.getElementById("gdrive_client_id").value = gdriveClientId;
+document.getElementById("gdrive_autosave_toggle").checked = gdriveAutoSave;
+document.getElementById("gdrive_autosave_toggle").addEventListener("change", function(){
+  gdriveAutoSave = this.checked;
+  localStorage.setItem(LS_GDRIVE_AUTOSAVE, gdriveAutoSave ? "true" : "false");
+});
+updateGDriveUI();
 
 document.getElementById("langsel").value = lang;
 document.getElementById("langsel").addEventListener("change", function(){ setLanguage(this.value); });
