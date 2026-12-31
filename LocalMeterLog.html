@@ -3,149 +3,282 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12151a">
+<meta name="theme-color" content="#0f172a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LocalMeterLog">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>">
-<link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;LocalMeterLog&quot;,&quot;short_name&quot;:&quot;MeterLog&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#12151a&quot;,&quot;theme_color&quot;:&quot;#12151a&quot;}">
+<link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;LocalMeterLog&quot;,&quot;short_name&quot;:&quot;MeterLog&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#0f172a&quot;,&quot;theme_color&quot;:&quot;#0f172a&quot;}">
 <title>LocalMeterLog</title>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root {
-    --bg:#f2f4f7; --card:#ffffff; --text:#1c2430; --muted:#66707f;
-    --line:#e3e7ee; --input:#f5f7fa; --danger:#c0392b;
-    --accent:#e3a800; --accent-soft:rgba(227,168,0,.14);
-    --shadow:0 1px 3px rgba(15,23,42,.08);
+    --bg: #f1f5f9;
+    --bg-grad: radial-gradient(circle at 0% 0%, rgba(240,180,0,.09), transparent 45%),
+               radial-gradient(circle at 100% 0%, rgba(47,143,224,.08), transparent 42%);
+    --card: #ffffff;
+    --card-subtle: #f8fafc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --input: #f8fafc;
+    --danger: #dc2626;
+    --danger-soft: rgba(220,38,38,.08);
+    --success: #16a34a;
+    --accent: #e3a800;
+    --accent-soft: rgba(227,168,0,.14);
+    --shadow: 0 1px 2px rgba(15,23,42,.04), 0 6px 20px rgba(15,23,42,.05);
+    --radius: 18px;
   }
   html[data-theme="dark"] {
-    --bg:#12151a; --card:#1b2027; --text:#e8ebef; --muted:#8a93a0;
-    --line:#2a313b; --input:#12161c; --danger:#e05a4c;
-    --shadow:0 1px 3px rgba(0,0,0,.35);
+    --bg: #0b1120;
+    --bg-grad: radial-gradient(circle at 0% 0%, rgba(240,180,0,.11), transparent 42%),
+               radial-gradient(circle at 100% 0%, rgba(47,143,224,.10), transparent 40%);
+    --card: #131c2e;
+    --card-subtle: #182338;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --line: #24324a;
+    --input: #0e1626;
+    --danger: #f87171;
+    --danger-soft: rgba(248,113,113,.12);
+    --success: #22c55e;
+    --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.28);
   }
 
   .success-flash {
-    background-color: #27ae60 !important;
+    background-color: var(--success) !important;
     color: #ffffff !important;
-    border-color: #27ae60 !important;
+    border-color: var(--success) !important;
     transition: background-color 0.2s ease-out, color 0.2s ease-out !important;
   }
 
-  *{box-sizing:border-box; margin:0; padding:0;}
-  html,body{height:100%;}
-  body{
-    font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
-    background:var(--bg); color:var(--text);
-    -webkit-tap-highlight-color:transparent;
-    padding:14px 14px calc(24px + env(safe-area-inset-bottom));
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    background-color: var(--bg);
+    background-image: var(--bg-grad);
+    background-attachment: fixed;
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+    padding: 18px 14px calc(32px + env(safe-area-inset-bottom));
+    line-height: 1.45;
   }
-  .wrap{max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:14px;}
+  .wrap { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 
-  header{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 2px; flex-wrap:wrap;}
-  header h1{font-size:1.25rem; font-weight:800; letter-spacing:-.01em;}
-  header h1 small{display:block; font-size:.72rem; font-weight:500; color:var(--muted); letter-spacing:.04em;}
-  header .tools{display:flex; align-items:center; gap:8px;}
-  .iconbtn{
-    border:1px solid var(--line); background:var(--card); color:var(--text);
-    width:40px; height:40px; border-radius:12px; font-size:1.05rem; cursor:pointer; flex:none;
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 4px 4px 2px; flex-wrap: wrap;
   }
-  #langsel{
-    border:1px solid var(--line); background:var(--card); color:var(--text);
-    border-radius:12px; padding:0 10px; height:40px; font-size:.85rem; cursor:pointer;
+  .brand { display: flex; flex-direction: column; gap: 2px; }
+  header h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
+  header h1 small {
+    display: block; font-size: .78rem; font-weight: 500;
+    color: var(--muted); letter-spacing: .01em; margin-top: 2px;
+  }
+  .backup-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: .7rem; font-weight: 600; color: var(--muted);
+    background: var(--card); border: 1px solid var(--line);
+    padding: 3px 9px; border-radius: 999px; width: fit-content; margin-top: 4px;
+  }
+  .backup-badge .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--success); flex: none;
+  }
+  header .tools { display: flex; align-items: center; gap: 8px; }
+  .iconbtn {
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    width: 40px; height: 40px; border-radius: 12px; font-size: 1.05rem;
+    cursor: pointer; flex: none; box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    transition: transform .12s, border-color .15s, background .15s;
+  }
+  .iconbtn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  #langsel {
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    border-radius: 12px; padding: 0 12px; height: 40px; font-size: .85rem;
+    font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.04);
   }
 
-  .seg{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; background:var(--card);
-       border:1px solid var(--line); border-radius:14px; padding:6px; box-shadow:var(--shadow); overflow-x:auto;}
-  .seg button{
-    border:0; border-radius:10px; padding:10px 6px; font-size:.9rem; font-weight:700;
-    background:transparent; color:var(--muted); cursor:pointer; transition:background .15s,color .15s;
-    white-space:nowrap;
+  .seg {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 5px; box-shadow: var(--shadow); overflow-x: auto;
   }
-  .seg button.active{background:var(--accent); color:#fff;}
-  html[data-theme="dark"] .seg button.active{color:#101418;}
-
-  .card{background:var(--card); border:1px solid var(--line); border-radius:16px;
-        padding:14px; box-shadow:var(--shadow);}
-  .card h2{font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
-           color:var(--muted); margin-bottom:10px;}
-
-  details.card{padding:0;}
-  details.card > summary{
-    cursor:pointer; list-style:none; padding:14px;
-    font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
-    color:var(--muted); display:flex; align-items:center; justify-content:space-between; gap:8px;
+  .seg button {
+    border: 0; border-radius: 10px; padding: 10px 8px; font-size: .88rem; font-weight: 700;
+    background: transparent; color: var(--muted); cursor: pointer;
+    transition: background .18s, color .18s, transform .1s; white-space: nowrap;
   }
-  details.card > summary::-webkit-details-marker{display:none;}
-  details.card > summary::after{content:"▾"; font-size:.85rem; transition:transform .15s; flex:none;}
-  details.card:not([open]) > summary::after{transform:rotate(-90deg);}
-  details.card:not([open]) > summary{margin-bottom:0;}
-  details.card > summary:focus-visible{outline:2px solid var(--accent); outline-offset:-2px; border-radius:8px;}
-  details.card > .details-body{padding:0 14px 14px;}
-
-  .stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px;}
-  .stat{background:var(--accent-soft); border-radius:12px; padding:10px 8px; text-align:center;}
-  .stat b{display:block; font-size:1.05rem; font-variant-numeric:tabular-nums;}
-  .stat span{font-size:.68rem; color:var(--muted);}
-
-  #meterinfo{font-size:.78rem; color:var(--muted); margin-bottom:6px; min-height:1.1em;}
-  #chartbox{min-height:190px;}
-  #chartbox svg{width:100%; height:auto; display:block;}
-  .empty{color:var(--muted); font-size:.9rem; text-align:center; padding:34px 10px;}
-
-  form .row, .row{display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px; margin-top:8px;}
-  label{display:block; font-size:.72rem; font-weight:600; color:var(--muted); margin:0 0 4px 2px;}
-  input, select{
-    width:100%; border:1px solid var(--line); background:var(--input); color:var(--text);
-    border-radius:10px; padding:10px; font-size:1rem; font-variant-numeric:tabular-nums;
+  .seg button:hover:not(.active) { background: var(--card-subtle); color: var(--text); }
+  .seg button.active {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
   }
-  input:focus, select:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:transparent;}
-  .btn{
-    width:100%; border:0; border-radius:12px; padding:13px; margin-top:12px;
-    font-size:1rem; font-weight:700; color:#fff; background:var(--accent); cursor:pointer;
+  html[data-theme="dark"] .seg button.active { color: #0b1120; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px; box-shadow: var(--shadow);
   }
-  html[data-theme="dark"] .btn{color:#101418;}
-  .btn.secondary{background:var(--card); color:var(--text); border:1px solid var(--line); margin-top:8px;}
-  html[data-theme="dark"] .btn.secondary{color:var(--text);}
+  .card h2 {
+    font-size: .74rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: .09em; color: var(--muted); margin-bottom: 12px;
+  }
 
-  .entry{border-top:1px solid var(--line); padding:10px 2px;}
-  .entry:first-of-type{border-top:0;}
-  .entry .head{display:flex; align-items:baseline; gap:8px;}
-  .entry .head b{font-size:.95rem;}
-  .entry .head span{font-size:.75rem; color:var(--muted); flex:1;}
-  .entry .del{border:0; background:none; color:var(--danger); font-size:1rem; cursor:pointer; padding:4px 6px;}
-  .vals{display:grid; grid-template-columns:repeat(auto-fit, minmax(96px, 1fr)); gap:6px; margin-top:6px;}
-  .val{border:1px solid var(--line); border-radius:10px; padding:6px 8px;}
-  .val small{display:block; font-size:.65rem; color:var(--muted);}
-  .val b{font-size:.9rem; font-variant-numeric:tabular-nums; font-weight:600;}
-  .val i{display:block; font-style:normal; font-size:.72rem; font-weight:700; font-variant-numeric:tabular-nums;}
-  .val i.wechsel{color:var(--muted); font-weight:500;}
+  details.card { padding: 0; overflow: hidden; }
+  details.card > summary {
+    cursor: pointer; list-style: none; padding: 15px 18px;
+    font-size: .74rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: .09em; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    transition: background .15s;
+  }
+  details.card > summary:hover { background: var(--card-subtle); }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary::after { content: "▾"; font-size: .9rem; transition: transform .18s; flex: none; }
+  details.card:not([open]) > summary::after { transform: rotate(-90deg); }
+  details.card > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
+  details.card > .details-body { padding: 4px 18px 18px; }
 
-  .status{font-size:.8rem; color:var(--muted); text-align:center; min-height:1.1em; margin-top:8px;}
-  footer{text-align:center; font-size:.72rem; color:var(--muted); padding-top:4px;}
-  #importfile{display:none;}
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .stat {
+    background: var(--accent-soft); border: 1px solid transparent;
+    border-radius: 14px; padding: 12px 10px; text-align: center;
+    transition: transform .15s;
+  }
+  .stat:hover { transform: translateY(-1px); }
+  .stat b { display: block; font-size: 1.12rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .stat span { display: block; font-size: .7rem; color: var(--muted); margin-top: 2px; font-weight: 500; }
 
-  .meterbox{display:flex; flex-direction:column; gap:6px; border:1px solid var(--line);
-            border-radius:10px; padding:8px 10px; min-width:210px; flex:1;}
-  .meterbox.new{border-style:dashed;}
-  .meterbox .toprow{display:flex; align-items:center; gap:8px;}
-  .meterbox .toprow label{display:flex; align-items:center; gap:6px; font-size:.85rem;
-            font-weight:600; color:var(--text); cursor:pointer; flex:1; margin:0;}
-  .meterbox .bidilabel{display:flex; align-items:center; gap:6px; font-size:.72rem;
-            color:var(--muted); cursor:pointer; font-weight:500;}
-  .meterbox input[type="checkbox"]{width:auto; transform:scale(1.15); flex:none;}
-  .meterbox input[type="text"], .meterbox input:not([type]){font-size:.82rem; padding:7px 8px;}
-  .meterbox .rmbtn{border:0; background:none; color:var(--danger); font-size:.95rem; cursor:pointer; padding:2px 4px; flex:none;}
+  #meterinfo { font-size: .78rem; color: var(--muted); margin-bottom: 8px; min-height: 1.1em; font-weight: 600; }
+  #chartbox { min-height: 190px; margin-top: 10px; }
+  #chartbox svg { width: 100%; height: auto; display: block; }
+  .empty { color: var(--muted); font-size: .88rem; text-align: center; padding: 32px 12px; }
 
-  @media (prefers-reduced-motion:reduce){ *{transition:none !important;} }
+  form .row, .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+  label { display: block; font-size: .72rem; font-weight: 600; color: var(--muted); margin: 0 0 5px 2px; }
+  input, select {
+    width: 100%; border: 1px solid var(--line); background: var(--input); color: var(--text);
+    border-radius: 11px; padding: 10px 12px; font-size: .96rem;
+    font-variant-numeric: tabular-nums; transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .btn {
+    width: 100%; border: 0; border-radius: 12px; padding: 13px 16px; margin-top: 14px;
+    font-size: .96rem; font-weight: 700; color: #fff; background: var(--accent);
+    cursor: pointer; transition: filter .15s, transform .1s, background .15s;
+  }
+  .btn:hover { filter: brightness(1.05); }
+  .btn:active { transform: scale(.99); }
+  html[data-theme="dark"] .btn { color: #0b1120; }
+  .btn.secondary {
+    background: var(--card-subtle); color: var(--text); border: 1px solid var(--line); margin-top: 0;
+    font-size: .86rem; padding: 11px 12px; font-weight: 600;
+  }
+  .btn.secondary:hover { border-color: var(--accent); background: var(--card); }
+  html[data-theme="dark"] .btn.secondary { color: var(--text); }
+  .btn.danger {
+    background: var(--danger-soft); color: var(--danger);
+    border: 1px solid rgba(220,38,38,.3); margin-top: 10px;
+  }
+  .btn.danger:hover { border-color: var(--danger); }
+
+  .action-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px;
+  }
+
+  .autobackup-box {
+    margin-top: 14px; padding: 12px 14px; border-radius: 14px;
+    background: var(--card-subtle); border: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .autobackup-box .head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .autobackup-box .toggle-row {
+    display: flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 600;
+    color: var(--text); cursor: pointer; margin: 0;
+  }
+  .autobackup-box input[type="checkbox"] { width: auto; transform: scale(1.15); accent-color: var(--accent); }
+  .autobackup-meta { font-size: .74rem; color: var(--muted); }
+  .snap-list { display: flex; flex-direction: column; gap: 6px; }
+  .snap-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: .78rem; padding: 6px 10px; border-radius: 9px;
+    background: var(--card); border: 1px solid var(--line);
+  }
+  .snap-item button {
+    border: 1px solid var(--line); background: var(--card-subtle); color: var(--text);
+    border-radius: 7px; padding: 3px 9px; font-size: .74rem; font-weight: 600; cursor: pointer;
+  }
+  .snap-item button:hover { border-color: var(--accent); }
+
+  .entry { border-top: 1px solid var(--line); padding: 12px 2px; }
+  .entry:first-of-type { border-top: 0; padding-top: 2px; }
+  .entry .head { display: flex; align-items: baseline; gap: 8px; }
+  .entry .head b { font-size: .96rem; }
+  .entry .head span { font-size: .75rem; color: var(--muted); flex: 1; }
+  .entry .del {
+    border: 0; background: none; color: var(--danger); font-size: .95rem;
+    cursor: pointer; padding: 4px 7px; border-radius: 8px; transition: background .15s;
+  }
+  .entry .del:hover { background: var(--danger-soft); }
+  .vals { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 7px; margin-top: 8px; }
+  .val {
+    border: 1px solid var(--line); background: var(--card-subtle);
+    border-radius: 11px; padding: 8px 10px;
+  }
+  .val small { display: block; font-size: .66rem; color: var(--muted); font-weight: 600; }
+  .val b { font-size: .94rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .val i { display: block; font-style: normal; font-size: .73rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }
+  .val i.wechsel { color: var(--muted); font-weight: 500; }
+
+  .status { font-size: .82rem; font-weight: 600; color: var(--muted); text-align: center; min-height: 1.2em; margin-top: 10px; }
+  footer { text-align: center; font-size: .73rem; color: var(--muted); padding-top: 6px; }
+  #importfile { display: none; }
+
+  .meterbox {
+    display: flex; flex-direction: column; gap: 7px;
+    border: 1px solid var(--line); background: var(--card-subtle);
+    border-radius: 13px; padding: 11px 12px; min-width: 220px; flex: 1;
+  }
+  .meterbox.new { border-style: dashed; background: transparent; }
+  .meterbox .toprow { display: flex; align-items: center; gap: 8px; }
+  .meterbox .toprow label {
+    display: flex; align-items: center; gap: 7px; font-size: .88rem;
+    font-weight: 700; color: var(--text); cursor: pointer; flex: 1; margin: 0;
+  }
+  .meterbox .bidilabel {
+    display: flex; align-items: center; gap: 7px; font-size: .73rem;
+    color: var(--muted); cursor: pointer; font-weight: 500; margin: 0;
+  }
+  .meterbox input[type="checkbox"] { width: auto; transform: scale(1.12); flex: none; accent-color: var(--accent); }
+  .meterbox input[type="text"], .meterbox input:not([type]) { font-size: .82rem; padding: 7px 9px; background: var(--card); }
+  .meterbox .rmbtn {
+    border: 0; background: none; color: var(--danger); font-size: .95rem;
+    cursor: pointer; padding: 3px 6px; border-radius: 7px; flex: none;
+  }
+  .meterbox .rmbtn:hover { background: var(--danger-soft); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <h1>LocalMeterLog<small data-i18n="app_tagline"></small></h1>
+    <div class="brand">
+      <h1>LocalMeterLog<small data-i18n="app_tagline"></small></h1>
+      <div class="backup-badge" id="backupbadge" style="display:none;">
+        <span class="dot"></span>
+        <span id="backupbadgetext"></span>
+      </div>
+    </div>
     <div class="tools">
       <select id="langsel" aria-label="Language / Sprache">
         <option value="de">Deutsch</option>
@@ -156,7 +289,7 @@
       </select>
       <button class="iconbtn" id="themebtn" data-i18n-title="theme_toggle_title" aria-label="Theme">◐</button>
       <a class="iconbtn" id="githublink" href="https://github.com/Bobsley1112/LocalMeterLog" target="_blank" rel="noopener noreferrer" data-i18n-title="github_link_title" aria-label="GitHub" style="display:flex; align-items:center; justify-content:center; text-decoration:none;">
-        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
       </a>
     </div>
   </header>
@@ -164,14 +297,14 @@
   <details class="card" id="section-meters" open>
     <summary data-i18n="manage_meters_h2"></summary>
     <div class="details-body">
-      <div id="settings_toggles" style="display:flex; flex-wrap:wrap; gap:12px;"></div>
+      <div id="settings_toggles" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
     </div>
   </details>
 
   <details class="card" id="section-tariffs" open>
     <summary data-i18n="tariffs_h2"></summary>
     <div class="details-body">
-      <div id="settings_prices" style="display:flex; flex-wrap:wrap; gap:12px;"></div>
+      <div id="settings_prices" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
     </div>
   </details>
 
@@ -189,7 +322,7 @@
         <input type="date" id="f_ende">
       </div>
     </div>
-    <div class="seg">
+    <div class="seg" style="box-shadow:none; background:var(--card-subtle);">
       <button type="button" id="btn_filter_alle" class="active" data-i18n="filter_all"></button>
       <button type="button" id="btn_filter_jahr" data-i18n="filter_365"></button>
       <button type="button" id="btn_filter_letztesjahr" data-i18n="filter_last_year"></button>
@@ -214,36 +347,33 @@
   </section>
 
   <section class="card">
-    <h2><span data-i18n="entries_h2"></span> <span id="count" style="text-transform:none; font-weight:500;"></span></h2>
+    <h2><span data-i18n="entries_h2"></span> <span id="count" style="text-transform:none; font-weight:600;"></span></h2>
     <div id="list"></div>
   </section>
-
 
   <details class="card" id="section-data" open>
     <summary data-i18n="data_h2"></summary>
     <div class="details-body">
-      <button class="btn secondary" id="xlsxbtn" data-i18n="btn_export_xlsx"></button>
-      <button class="btn secondary" id="csvbtn" data-i18n="btn_export_csv"></button>
-      <button class="btn secondary" id="backupbtn" data-i18n="btn_backup_save"></button>
-      <button class="btn secondary" id="importbtn" data-i18n="btn_backup_load"></button>
-      <input type="file" id="importfile" accept=".json,application/json">
-      <button class="btn secondary" id="resetallbtn" data-i18n="btn_reset_all" style="border-color:var(--danger); color:var(--danger);"></button>
-
-      <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--line);">
-        <h3 style="font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px;" data-i18n="gdrive_section_title"></h3>
-        <p style="font-size:.78rem; color:var(--muted); margin:0 0 10px;" data-i18n="gdrive_intro"></p>
-        <label for="gdrive_client_id" data-i18n="gdrive_client_id_label"></label>
-        <input type="text" id="gdrive_client_id" data-i18n-placeholder="gdrive_client_id_placeholder">
-        <button type="button" class="btn secondary" id="gdriveconnectbtn" data-i18n="btn_gdrive_connect"></button>
-        <div id="gdrive_status" style="font-size:.78rem; color:var(--muted); margin:8px 0;"></div>
-        <label class="bidilabel" style="margin-bottom:8px;">
-          <input type="checkbox" id="gdrive_autosave_toggle">
-          <span data-i18n="gdrive_autosave_label"></span>
-        </label>
-        <button type="button" class="btn secondary" id="gdrivesavebtn" data-i18n="btn_gdrive_save"></button>
-        <button type="button" class="btn secondary" id="gdriveloadbtn" data-i18n="btn_gdrive_load"></button>
-        <button type="button" class="btn secondary" id="gdrivedisconnectbtn" data-i18n="btn_gdrive_disconnect"></button>
+      <div class="action-grid">
+        <button class="btn secondary" id="xlsxbtn" data-i18n="btn_export_xlsx"></button>
+        <button class="btn secondary" id="csvbtn" data-i18n="btn_export_csv"></button>
+        <button class="btn secondary" id="backupbtn" data-i18n="btn_backup_save"></button>
+        <button class="btn secondary" id="importbtn" data-i18n="btn_backup_load"></button>
       </div>
+      <input type="file" id="importfile" accept=".json,application/json">
+
+      <div class="autobackup-box">
+        <div class="head">
+          <label class="toggle-row">
+            <input type="checkbox" id="autobackup_download_toggle">
+            <span data-i18n="autobackup_download_label"></span>
+          </label>
+        </div>
+        <div class="autobackup-meta" id="autobackup_meta"></div>
+        <div class="snap-list" id="snap_list"></div>
+      </div>
+
+      <button class="btn secondary danger" id="resetallbtn" data-i18n="btn_reset_all"></button>
     </div>
   </details>
 
@@ -259,7 +389,7 @@
 /* ================= Übersetzungen ================= */
 const I18N = {
   de: {
-    app_tagline:"Zählerstände einfach erfassen", theme_toggle_title:"Hell/Dunkel umschalten",
+    app_tagline:"Zählerstände einfach & lokal erfassen", theme_toggle_title:"Hell/Dunkel umschalten",
     manage_meters_h2:"Zähler verwalten",
     bidi_checkbox_label:"Zweirichtungszähler (Bezug/Einspeisung)", meter_number_placeholder:"Zähler-Nr.",
     add_meter_title:"+ Neuen Zähler anlegen", meter_name_placeholder:"Name, z. B. Wärmepumpe",
@@ -287,24 +417,17 @@ const I18N = {
     entries_h2:"Einträge", entry_days_since:"{days} Tage seit letzter Ablesung", entry_first_reading:"Erste Ablesung",
     entry_delete_title:"Eintrag löschen", val_meter_change:"Zählerwechsel", list_empty:"Im gewählten Zeitraum gibt es keine Einträge.",
     confirm_delete_entry:"Eintrag vom {date} wirklich löschen?", status_entry_deleted:"Eintrag gelöscht.",
-    data_h2:"Import / Export / Reset", btn_export_xlsx:"Nach Excel exportieren (.xlsx)", btn_export_csv:"Nach CSV exportieren (.csv)",
+    data_h2:"Import / Export / Sicherung / Reset", btn_export_xlsx:"Excel exportieren (.xlsx)", btn_export_csv:"CSV exportieren (.csv)",
     btn_backup_save:"Sicherung speichern (.json)", btn_backup_load:"Sicherung laden (.json)",
     btn_reset_all:"Alle Daten löschen (App zurücksetzen)",
-    confirm_reset_all:"Wirklich ALLE Daten dieser App unwiderruflich löschen? Das betrifft Zählerstände, Zähler, Tarife und alle Einstellungen. Tipp: Vorher über „Sicherung speichern (.json)“ ein Backup anlegen. Diese Aktion kann nicht rückgängig gemacht werden.",
-    gdrive_section_title:"Google Drive", gdrive_intro:"Automatisches Speichern und Laden über dein eigenes Google-Konto. Funktioniert nur, wenn diese Seite über eine echte Internetadresse aufgerufen wird (z. B. GitHub Pages) – nicht als lokal geöffnete Datei.",
-    gdrive_client_id_label:"Google Client-ID", gdrive_client_id_placeholder:"z. B. 123456789-abc.apps.googleusercontent.com",
-    btn_gdrive_connect:"Mit Google Drive verbinden", gdrive_autosave_label:"Automatisch bei jeder Änderung in Google Drive sichern",
-    btn_gdrive_save:"Jetzt in Google Drive speichern", btn_gdrive_load:"Aus Google Drive laden",
-    btn_gdrive_disconnect:"Verbindung trennen",
-    gdrive_status_disconnected:"Nicht verbunden", gdrive_status_connected:"Verbunden",
-    status_gdrive_need_client_id:"Bitte zuerst eine Google Client-ID eintragen.",
-    status_gdrive_lib_not_ready:"Google-Anmeldedienst konnte nicht geladen werden. Internetverbindung prüfen und erneut versuchen.",
-    status_gdrive_auth_error:"Anmeldung bei Google fehlgeschlagen oder abgebrochen.",
-    status_gdrive_connected:"Mit Google Drive verbunden.", status_gdrive_not_connected:"Bitte zuerst mit Google Drive verbinden.",
-    status_gdrive_saved:"In Google Drive gespeichert.", status_gdrive_loaded:"Aus Google Drive geladen.",
-    status_gdrive_no_file:"In Google Drive wurde noch keine Sicherung gefunden.",
-    status_gdrive_expired:"Google-Anmeldung abgelaufen. Bitte erneut verbinden.",
-    status_gdrive_error:"Fehler bei Google Drive:", status_gdrive_disconnected_msg:"Verbindung zu Google Drive getrennt.",
+    confirm_reset_all:"Wirklich ALLE Daten dieser App unwiderruflich löschen? Das betrifft Zählerstände, Zähler, Tarife, Auto-Sicherungen und alle Einstellungen.",
+    autobackup_download_label:"Bei Änderungen automatisch JSON-Datei herunterladen",
+    autobackup_badge:"Auto-Backup: {time}",
+    autobackup_meta_none:"Noch keine automatische Sicherung im Browser gespeichert.",
+    autobackup_meta_last:"Letzte lokale Sicherung: {time} (bis zu 5 Versionen werden im Browser vorgehalten)",
+    autobackup_restore:"Wiederherstellen",
+    confirm_restore_snap:"Automatische Sicherung vom {time} wiederherstellen? Aktuelle Daten werden mit diesem Stand zusammengeführt.",
+    status_snap_restored:"Sicherung vom {time} wiederhergestellt.",
     csv_sheet_readings:"Zählerstände", csv_sheet_consumption:"Verbrauch je Zeitraum", csv_col_date:"Datum",
     csv_col_days:"Tage", csv_col_meter_number:"Zähler-Nr.", status_csv_exported:"Als CSV exportiert (in Excel zu öffnen).",
     status_loading_excel_module:"Lade Excel-Modul …",
@@ -326,7 +449,7 @@ const I18N = {
     github_link_title:"Quellcode auf GitHub ansehen", github_footer_text:"Quellcode auf GitHub"
   },
   en: {
-    app_tagline:"Track your meter readings", theme_toggle_title:"Toggle light/dark mode",
+    app_tagline:"Track your meter readings locally", theme_toggle_title:"Toggle light/dark mode",
     manage_meters_h2:"Manage meters",
     bidi_checkbox_label:"Two-way meter (draw/feed-in)", meter_number_placeholder:"Meter number",
     add_meter_title:"+ Add new meter", meter_name_placeholder:"Name, e.g. heat pump",
@@ -354,24 +477,17 @@ const I18N = {
     entries_h2:"Entries", entry_days_since:"{days} days since last reading", entry_first_reading:"First reading",
     entry_delete_title:"Delete entry", val_meter_change:"Meter replaced", list_empty:"There are no entries in the selected period.",
     confirm_delete_entry:"Really delete the entry from {date}?", status_entry_deleted:"Entry deleted.",
-    data_h2:"Import / Export / Reset", btn_export_xlsx:"Export to Excel (.xlsx)", btn_export_csv:"Export to CSV (.csv)",
+    data_h2:"Import / Export / Backup / Reset", btn_export_xlsx:"Export Excel (.xlsx)", btn_export_csv:"Export CSV (.csv)",
     btn_backup_save:"Save backup (.json)", btn_backup_load:"Load backup (.json)",
     btn_reset_all:"Delete all data (reset app)",
-    confirm_reset_all:"Really delete ALL data in this app irreversibly? This affects meter readings, meters, tariffs and all settings. Tip: create a backup first via “Save backup (.json)”. This action cannot be undone.",
-    gdrive_section_title:"Google Drive", gdrive_intro:"Automatic save and load via your own Google account. Only works when this page is opened via a real web address (e.g. GitHub Pages) – not as a locally opened file.",
-    gdrive_client_id_label:"Google Client ID", gdrive_client_id_placeholder:"e.g. 123456789-abc.apps.googleusercontent.com",
-    btn_gdrive_connect:"Connect to Google Drive", gdrive_autosave_label:"Automatically save to Google Drive on every change",
-    btn_gdrive_save:"Save to Google Drive now", btn_gdrive_load:"Load from Google Drive",
-    btn_gdrive_disconnect:"Disconnect",
-    gdrive_status_disconnected:"Not connected", gdrive_status_connected:"Connected",
-    status_gdrive_need_client_id:"Please enter a Google Client ID first.",
-    status_gdrive_lib_not_ready:"Google sign-in service could not be loaded. Check your internet connection and try again.",
-    status_gdrive_auth_error:"Google sign-in failed or was cancelled.",
-    status_gdrive_connected:"Connected to Google Drive.", status_gdrive_not_connected:"Please connect to Google Drive first.",
-    status_gdrive_saved:"Saved to Google Drive.", status_gdrive_loaded:"Loaded from Google Drive.",
-    status_gdrive_no_file:"No backup found in Google Drive yet.",
-    status_gdrive_expired:"Google sign-in expired. Please reconnect.",
-    status_gdrive_error:"Google Drive error:", status_gdrive_disconnected_msg:"Disconnected from Google Drive.",
+    confirm_reset_all:"Really delete ALL data in this app irreversibly? This affects meter readings, meters, tariffs, auto-backups and all settings.",
+    autobackup_download_label:"Automatically download JSON file on changes",
+    autobackup_badge:"Auto-backup: {time}",
+    autobackup_meta_none:"No automatic browser backup saved yet.",
+    autobackup_meta_last:"Last local backup: {time} (up to 5 snapshots kept in browser)",
+    autobackup_restore:"Restore",
+    confirm_restore_snap:"Restore automatic backup from {time}? Current data will be merged with this snapshot.",
+    status_snap_restored:"Backup from {time} restored.",
     csv_sheet_readings:"Meter readings", csv_sheet_consumption:"Consumption per period", csv_col_date:"Date",
     csv_col_days:"Days", csv_col_meter_number:"Meter no.", status_csv_exported:"Exported as CSV (open with Excel).",
     status_loading_excel_module:"Loading Excel module …",
@@ -391,207 +507,6 @@ const I18N = {
     csv_col_price:"Price (€/unit)", csv_col_price_ab:"Feed-in price (€/unit)",
     csv_col_base_fee:"Base fee (€)", csv_col_base_fee_period:"Base fee period",
     github_link_title:"View source code on GitHub", github_footer_text:"Source code on GitHub"
-  },
-  es: {
-    app_tagline:"Registra tus lecturas de contadores", theme_toggle_title:"Cambiar modo claro/oscuro",
-    manage_meters_h2:"Gestionar contadores",
-    bidi_checkbox_label:"Contador bidireccional (consumo/inyección)", meter_number_placeholder:"Número de contador",
-    add_meter_title:"+ Añadir nuevo contador", meter_name_placeholder:"Nombre, p. ej. bomba de calor",
-    meter_unit_placeholder:"Unidad, p. ej. kWh", btn_add_meter:"Añadir contador", delete_meter_title:"Eliminar contador",
-    status_meter_created:"Contador «{name}» creado.", status_meter_name_required:"Introduce un nombre para el nuevo contador.",
-    status_min_one_active:"Debe quedar al menos un contador activo.", status_min_one_total:"Debe quedar al menos un contador.",
-    confirm_delete_meter:"¿Eliminar el contador «{name}» junto con su definición? Las lecturas ya registradas permanecen en los datos, pero dejarán de mostrarse.",
-    tariffs_h2:"Tarifas (precio por unidad y cuota fija)", price_placeholder:"p. ej. 0,35", price_ab_placeholder:"p. ej. 0,08",
-    word_bezug:"Consumo", word_einspeisung:"Inyección", label_base_fee:"Cuota fija", base_fee_placeholder:"p. ej. 12,50",
-    period_monthly:"mensual", period_yearly:"anual",
-    period_filter_h2:"Filtrar periodo", label_from:"Desde", label_to:"Hasta",
-    filter_all:"Todo el periodo", filter_365:"Últimos 365 días", filter_last_year:"Año pasado",
-    meter_number_stat:"N.º de contador: {nr}",
-    stat_avg_per_day:"Media diaria", stat_last_period:"Último periodo ({days} días)", stat_total_recorded:"Total registrado",
-    stat_cost_total:"Coste (total)", stat_bezug_total:"Consumo total", stat_ab_total:"Inyección total",
-    stat_netto:"Neto (consumo − inyección)", stat_avg_netto_per_day:"Media neta diaria", stat_cost_bezug:"Coste consumo",
-    stat_compensation_ab:"Compensación por inyección", stat_cost_netto:"Coste neto",
-    stat_base_fee_period:"Cuota fija (periodo)", stat_base_fee_recurring:"Cuota fija ({period})",
-    chart_title:"{label} – por periodo de lectura ({unit})",
-    chart_empty_default:"El gráfico aparece a partir de dos lecturas con valores de consumo.",
-    chart_empty_first:"Primera lectura registrada; el gráfico aparecerá a partir de la siguiente.",
-    new_reading_h2:"Nueva lectura del contador", label_date:"Fecha", btn_save_reading:"Guardar lectura",
-    status_pick_date:"Selecciona una fecha.", status_need_one_value:"Introduce al menos una lectura.",
-    confirm_overwrite_entry:"Ya existe una entrada para el {date}. ¿Sobrescribirla?", status_entry_saved:"Entrada del {date} guardada.",
-    entries_h2:"Entradas", entry_days_since:"{days} días desde la última lectura", entry_first_reading:"Primera lectura",
-    entry_delete_title:"Eliminar entrada", val_meter_change:"Cambio de contador", list_empty:"No hay entradas en el periodo seleccionado.",
-    confirm_delete_entry:"¿Eliminar realmente la entrada del {date}?", status_entry_deleted:"Entrada eliminada.",
-    data_h2:"Importar / Exportar / Reiniciar", btn_export_xlsx:"Exportar a Excel (.xlsx)", btn_export_csv:"Exportar a CSV (.csv)",
-    btn_backup_save:"Guardar copia de seguridad (.json)", btn_backup_load:"Cargar copia de seguridad (.json)",
-    btn_reset_all:"Eliminar todos los datos (restablecer app)",
-    confirm_reset_all:"¿Eliminar realmente TODOS los datos de esta app de forma irreversible? Esto afecta a las lecturas, los contadores, las tarifas y todos los ajustes. Consejo: crea antes una copia de seguridad con «Guardar copia de seguridad (.json)». Esta acción no se puede deshacer.",
-    gdrive_section_title:"Google Drive", gdrive_intro:"Guardado y carga automáticos con tu propia cuenta de Google. Solo funciona si esta página se abre mediante una dirección web real (p. ej. GitHub Pages), no como archivo abierto localmente.",
-    gdrive_client_id_label:"ID de cliente de Google", gdrive_client_id_placeholder:"p. ej. 123456789-abc.apps.googleusercontent.com",
-    btn_gdrive_connect:"Conectar con Google Drive", gdrive_autosave_label:"Guardar automáticamente en Google Drive con cada cambio",
-    btn_gdrive_save:"Guardar ahora en Google Drive", btn_gdrive_load:"Cargar desde Google Drive",
-    btn_gdrive_disconnect:"Desconectar",
-    gdrive_status_disconnected:"No conectado", gdrive_status_connected:"Conectado",
-    status_gdrive_need_client_id:"Introduce primero un ID de cliente de Google.",
-    status_gdrive_lib_not_ready:"No se pudo cargar el servicio de inicio de sesión de Google. Comprueba tu conexión a internet e inténtalo de nuevo.",
-    status_gdrive_auth_error:"El inicio de sesión con Google falló o se canceló.",
-    status_gdrive_connected:"Conectado a Google Drive.", status_gdrive_not_connected:"Conéctate primero a Google Drive.",
-    status_gdrive_saved:"Guardado en Google Drive.", status_gdrive_loaded:"Cargado desde Google Drive.",
-    status_gdrive_no_file:"Aún no se encontró ninguna copia de seguridad en Google Drive.",
-    status_gdrive_expired:"La sesión de Google ha caducado. Vuelve a conectar.",
-    status_gdrive_error:"Error de Google Drive:", status_gdrive_disconnected_msg:"Desconectado de Google Drive.",
-    csv_sheet_readings:"Lecturas", csv_sheet_consumption:"Consumo por periodo", csv_col_date:"Fecha",
-    csv_col_days:"Días", csv_col_meter_number:"N.º de contador", status_csv_exported:"Exportado como CSV (ábrelo con Excel).",
-    status_loading_excel_module:"Cargando módulo de Excel …",
-    confirm_excel_offline_fallback:"La exportación a Excel necesita conexión a internet una vez.\n¿Exportar como CSV en su lugar (funciona sin conexión, se abre con Excel)?",
-    status_backup_created:"Copia de seguridad creada.", status_no_data:"No hay datos disponibles.",
-    status_backup_invalid_json:"No se pudo leer el archivo (JSON no válido).",
-    status_backup_no_entries:"El archivo no contiene entradas válidas.", status_import_done:"{added} entradas importadas",
-    status_import_replaced_suffix:", {replaced} actualizadas.", status_excel_created:"Archivo Excel creado.",
-    status_no_data_export:"No hay datos para exportar.", footer_note:"Todos los datos permanecen almacenados localmente en este dispositivo.",
-    label_strom:"Electricidad", label_gas:"Gas", label_wasser:"Agua",
-    conversion_checkbox_label:"Convertir el consumo a la unidad de facturación (p. ej. gas: m³ → kWh)",
-    label_zustandszahl:"Factor de conversión (Z)", zustandszahl_placeholder:"p. ej. 0,9538",
-    label_brennwert:"Poder calorífico (kWh por unidad)", brennwert_placeholder:"p. ej. 10,000",
-    label_conv_unit:"Unidad de facturación", stat_converted_total:"Convertido ({unit})",
-    stat_converted_bezug:"Consumo convertido", stat_converted_ab:"Inyección convertida",
-    csv_sheet_tariffs:"Tarifas", csv_col_meter:"Contador", csv_col_unit:"Unidad",
-    csv_col_price:"Precio (€/unidad)", csv_col_price_ab:"Precio de inyección (€/unidad)",
-    csv_col_base_fee:"Cuota fija (€)", csv_col_base_fee_period:"Periodo de la cuota fija",
-    github_link_title:"Ver código fuente en GitHub", github_footer_text:"Código fuente en GitHub"
-  },
-  zh: {
-    app_tagline:"轻松记录你的水电气读数", theme_toggle_title:"切换浅色/深色模式",
-    manage_meters_h2:"管理仪表",
-    bidi_checkbox_label:"双向计量（购电/馈电）", meter_number_placeholder:"仪表编号",
-    add_meter_title:"+ 新建仪表", meter_name_placeholder:"名称，例如：热泵",
-    meter_unit_placeholder:"单位，例如：kWh", btn_add_meter:"创建仪表", delete_meter_title:"删除仪表",
-    status_meter_created:"仪表“{name}”已创建。", status_meter_name_required:"请输入新仪表的名称。",
-    status_min_one_active:"至少需要保留一个启用的仪表。", status_min_one_total:"至少需要保留一个仪表。",
-    confirm_delete_meter:"确定要删除仪表“{name}”及其设置吗？已记录的读数仍保留在数据中，但将不再显示。",
-    tariffs_h2:"费率（单价和基本费用）", price_placeholder:"例如 0.35", price_ab_placeholder:"例如 0.08",
-    word_bezug:"购电", word_einspeisung:"馈电", label_base_fee:"基本费用", base_fee_placeholder:"例如 12.50",
-    period_monthly:"每月", period_yearly:"每年",
-    period_filter_h2:"筛选时间段", label_from:"从", label_to:"到",
-    filter_all:"全部时间", filter_365:"最近365天", filter_last_year:"去年",
-    meter_number_stat:"仪表编号：{nr}",
-    stat_avg_per_day:"日均值", stat_last_period:"上一周期（{days} 天）", stat_total_recorded:"累计记录",
-    stat_cost_total:"费用（总计）", stat_bezug_total:"购电总量", stat_ab_total:"馈电总量",
-    stat_netto:"净值（购电 − 馈电）", stat_avg_netto_per_day:"日均净值", stat_cost_bezug:"购电费用",
-    stat_compensation_ab:"馈电补偿", stat_cost_netto:"净费用",
-    stat_base_fee_period:"基本费用（本周期）", stat_base_fee_recurring:"基本费用（{period}）",
-    chart_title:"{label} – 按抄表周期（{unit}）",
-    chart_empty_default:"至少记录两次有消耗值的读数后，此处将显示图表。",
-    chart_empty_first:"已记录第一个读数——从下一次读数起将显示走势图。",
-    new_reading_h2:"新增读数", label_date:"日期", btn_save_reading:"保存读数",
-    status_pick_date:"请选择日期。", status_need_one_value:"请至少输入一个读数。",
-    confirm_overwrite_entry:"{date} 已存在一条记录。是否覆盖？", status_entry_saved:"{date} 的记录已保存。",
-    entries_h2:"记录", entry_days_since:"距上次读数 {days} 天", entry_first_reading:"首次读数",
-    entry_delete_title:"删除记录", val_meter_change:"仪表更换", list_empty:"所选时间段内没有记录。",
-    confirm_delete_entry:"确定要删除 {date} 的记录吗？", status_entry_deleted:"记录已删除。",
-    data_h2:"导入 / 导出 / 重置", btn_export_xlsx:"导出为 Excel（.xlsx）", btn_export_csv:"导出为 CSV（.csv）",
-    btn_backup_save:"保存备份（.json）", btn_backup_load:"加载备份（.json）",
-    btn_reset_all:"删除所有数据（重置应用）",
-    confirm_reset_all:"确定要不可撤销地删除此应用的所有数据吗？这将影响读数、仪表、费率和所有设置。提示：请先通过“保存备份（.json）”创建备份。此操作无法撤销。",
-    gdrive_section_title:"Google 云端硬盘", gdrive_intro:"通过你自己的 Google 账号自动保存和加载。仅当此页面通过真实网址（例如 GitHub Pages）打开时才有效——本地打开的文件无法使用此功能。",
-    gdrive_client_id_label:"Google 客户端 ID", gdrive_client_id_placeholder:"例如 123456789-abc.apps.googleusercontent.com",
-    btn_gdrive_connect:"连接 Google 云端硬盘", gdrive_autosave_label:"每次更改时自动保存到 Google 云端硬盘",
-    btn_gdrive_save:"立即保存到 Google 云端硬盘", btn_gdrive_load:"从 Google 云端硬盘加载",
-    btn_gdrive_disconnect:"断开连接",
-    gdrive_status_disconnected:"未连接", gdrive_status_connected:"已连接",
-    status_gdrive_need_client_id:"请先输入 Google 客户端 ID。",
-    status_gdrive_lib_not_ready:"无法加载 Google 登录服务。请检查网络连接后重试。",
-    status_gdrive_auth_error:"Google 登录失败或已取消。",
-    status_gdrive_connected:"已连接 Google 云端硬盘。", status_gdrive_not_connected:"请先连接 Google 云端硬盘。",
-    status_gdrive_saved:"已保存到 Google 云端硬盘。", status_gdrive_loaded:"已从 Google 云端硬盘加载。",
-    status_gdrive_no_file:"Google 云端硬盘中尚未找到备份。",
-    status_gdrive_expired:"Google 登录已过期，请重新连接。",
-    status_gdrive_error:"Google 云端硬盘错误：", status_gdrive_disconnected_msg:"已断开与 Google 云端硬盘的连接。",
-    csv_sheet_readings:"仪表读数", csv_sheet_consumption:"各周期消耗量", csv_col_date:"日期",
-    csv_col_days:"天数", csv_col_meter_number:"仪表编号", status_csv_exported:"已导出为 CSV（可用 Excel 打开）。",
-    status_loading_excel_module:"正在加载 Excel 模块……",
-    confirm_excel_offline_fallback:"导出 Excel 需要一次性联网。\n是否改为导出 CSV（离线可用，可用 Excel 打开）？",
-    status_backup_created:"备份已创建。", status_no_data:"暂无数据。",
-    status_backup_invalid_json:"无法读取文件（JSON 格式无效）。",
-    status_backup_no_entries:"文件中没有有效记录。", status_import_done:"已导入 {added} 条记录",
-    status_import_replaced_suffix:"，更新了 {replaced} 条。", status_excel_created:"Excel 文件已创建。",
-    status_no_data_export:"没有可导出的数据。", footer_note:"所有数据仅保存在本设备本地。",
-    label_strom:"电", label_gas:"燃气", label_wasser:"水",
-    conversion_checkbox_label:"将用量换算为计费单位（例如燃气：m³ → kWh）",
-    label_zustandszahl:"状态系数（Z值）", zustandszahl_placeholder:"例如 0.9538",
-    label_brennwert:"热值（每单位 kWh）", brennwert_placeholder:"例如 10.000",
-    label_conv_unit:"计费单位", stat_converted_total:"换算后（{unit}）",
-    stat_converted_bezug:"购电换算值", stat_converted_ab:"馈电换算值",
-    csv_sheet_tariffs:"费率", csv_col_meter:"仪表", csv_col_unit:"单位",
-    csv_col_price:"单价（€/单位）", csv_col_price_ab:"馈电单价（€/单位）",
-    csv_col_base_fee:"基本费用（€）", csv_col_base_fee_period:"基本费用周期",
-    github_link_title:"在 GitHub 上查看源代码", github_footer_text:"GitHub 上的源代码"
-  },
-  ru: {
-    app_tagline:"Учёт показаний счётчиков", theme_toggle_title:"Переключить светлую/тёмную тему",
-    manage_meters_h2:"Управление счётчиками",
-    bidi_checkbox_label:"Двунаправленный счётчик (потребление/отдача)", meter_number_placeholder:"Номер счётчика",
-    add_meter_title:"+ Добавить новый счётчик", meter_name_placeholder:"Название, напр. тепловой насос",
-    meter_unit_placeholder:"Единица, напр. кВт·ч", btn_add_meter:"Создать счётчик", delete_meter_title:"Удалить счётчик",
-    status_meter_created:"Счётчик «{name}» создан.", status_meter_name_required:"Введите название нового счётчика.",
-    status_min_one_active:"Должен остаться хотя бы один активный счётчик.", status_min_one_total:"Должен остаться хотя бы один счётчик.",
-    confirm_delete_meter:"Удалить счётчик «{name}» вместе с его настройками? Уже внесённые показания останутся в данных, но больше не будут отображаться.",
-    tariffs_h2:"Тарифы (цена за единицу и абонентская плата)", price_placeholder:"напр. 0,35", price_ab_placeholder:"напр. 0,08",
-    word_bezug:"Потребление", word_einspeisung:"Отдача в сеть", label_base_fee:"Абонентская плата", base_fee_placeholder:"напр. 12,50",
-    period_monthly:"ежемесячно", period_yearly:"ежегодно",
-    period_filter_h2:"Фильтр периода", label_from:"С", label_to:"По",
-    filter_all:"Весь период", filter_365:"Последние 365 дней", filter_last_year:"Прошлый год",
-    meter_number_stat:"№ счётчика: {nr}",
-    stat_avg_per_day:"Среднее в день", stat_last_period:"Последний период ({days} дн.)", stat_total_recorded:"Всего учтено",
-    stat_cost_total:"Затраты (всего)", stat_bezug_total:"Потребление всего", stat_ab_total:"Отдача всего",
-    stat_netto:"Нетто (потребление − отдача)", stat_avg_netto_per_day:"Среднее нетто в день", stat_cost_bezug:"Затраты на потребление",
-    stat_compensation_ab:"Компенсация за отдачу", stat_cost_netto:"Итоговые затраты",
-    stat_base_fee_period:"Абонентская плата (за период)", stat_base_fee_recurring:"Абонентская плата ({period})",
-    chart_title:"{label} – по периодам показаний ({unit})",
-    chart_empty_default:"График появится после как минимум двух показаний с данными о потреблении.",
-    chart_empty_first:"Первое показание внесено — график появится со следующего показания.",
-    new_reading_h2:"Новое показание", label_date:"Дата", btn_save_reading:"Сохранить показание",
-    status_pick_date:"Выберите дату.", status_need_one_value:"Введите хотя бы одно показание.",
-    confirm_overwrite_entry:"Запись за {date} уже существует. Перезаписать?", status_entry_saved:"Запись за {date} сохранена.",
-    entries_h2:"Записи", entry_days_since:"{days} дн. с последнего показания", entry_first_reading:"Первое показание",
-    entry_delete_title:"Удалить запись", val_meter_change:"Замена счётчика", list_empty:"В выбранном периоде нет записей.",
-    confirm_delete_entry:"Действительно удалить запись за {date}?", status_entry_deleted:"Запись удалена.",
-    data_h2:"Импорт / Экспорт / Сброс", btn_export_xlsx:"Экспорт в Excel (.xlsx)", btn_export_csv:"Экспорт в CSV (.csv)",
-    btn_backup_save:"Сохранить резервную копию (.json)", btn_backup_load:"Загрузить резервную копию (.json)",
-    btn_reset_all:"Удалить все данные (сбросить приложение)",
-    confirm_reset_all:"Действительно безвозвратно удалить ВСЕ данные этого приложения? Это касается показаний, счётчиков, тарифов и всех настроек. Совет: сначала создайте резервную копию через «Сохранить резервную копию (.json)». Это действие нельзя отменить.",
-    gdrive_section_title:"Google Диск", gdrive_intro:"Автоматическое сохранение и загрузка через ваш собственный аккаунт Google. Работает только если эта страница открыта по настоящему веб-адресу (например, GitHub Pages) — не как локально открытый файл.",
-    gdrive_client_id_label:"Client ID Google", gdrive_client_id_placeholder:"напр. 123456789-abc.apps.googleusercontent.com",
-    btn_gdrive_connect:"Подключить Google Диск", gdrive_autosave_label:"Автоматически сохранять на Google Диск при каждом изменении",
-    btn_gdrive_save:"Сохранить на Google Диск сейчас", btn_gdrive_load:"Загрузить с Google Диска",
-    btn_gdrive_disconnect:"Отключить",
-    gdrive_status_disconnected:"Не подключено", gdrive_status_connected:"Подключено",
-    status_gdrive_need_client_id:"Сначала введите Client ID Google.",
-    status_gdrive_lib_not_ready:"Не удалось загрузить сервис входа Google. Проверьте подключение к интернету и попробуйте снова.",
-    status_gdrive_auth_error:"Вход через Google не удался или был отменён.",
-    status_gdrive_connected:"Подключено к Google Диску.", status_gdrive_not_connected:"Сначала подключитесь к Google Диску.",
-    status_gdrive_saved:"Сохранено на Google Диск.", status_gdrive_loaded:"Загружено с Google Диска.",
-    status_gdrive_no_file:"Резервная копия на Google Диске пока не найдена.",
-    status_gdrive_expired:"Сеанс входа Google истёк. Подключитесь снова.",
-    status_gdrive_error:"Ошибка Google Диска:", status_gdrive_disconnected_msg:"Отключено от Google Диска.",
-    csv_sheet_readings:"Показания", csv_sheet_consumption:"Потребление по периодам", csv_col_date:"Дата",
-    csv_col_days:"Дни", csv_col_meter_number:"№ счётчика", status_csv_exported:"Экспортировано в CSV (открыть в Excel).",
-    status_loading_excel_module:"Загрузка модуля Excel …",
-    confirm_excel_offline_fallback:"Для экспорта в Excel один раз потребуется интернет-соединение.\nЭкспортировать вместо этого в CSV (работает офлайн, открывается в Excel)?",
-    status_backup_created:"Резервная копия создана.", status_no_data:"Нет данных.",
-    status_backup_invalid_json:"Не удалось прочитать файл (неверный JSON).",
-    status_backup_no_entries:"Файл не содержит корректных записей.", status_import_done:"Импортировано записей: {added}",
-    status_import_replaced_suffix:", обновлено: {replaced}.", status_excel_created:"Файл Excel создан.",
-    status_no_data_export:"Нет данных для экспорта.", footer_note:"Все данные хранятся только локально на этом устройстве.",
-    label_strom:"Электричество", label_gas:"Газ", label_wasser:"Вода",
-    conversion_checkbox_label:"Пересчитывать потребление в расчётную единицу (напр. газ: м³ → кВт·ч)",
-    label_zustandszahl:"Коэффициент коррекции (Z)", zustandszahl_placeholder:"напр. 0,9538",
-    label_brennwert:"Теплота сгорания (кВт·ч на единицу)", brennwert_placeholder:"напр. 10,000",
-    label_conv_unit:"Расчётная единица", stat_converted_total:"Пересчитано ({unit})",
-    stat_converted_bezug:"Потребление пересчитано", stat_converted_ab:"Отдача пересчитана",
-    csv_sheet_tariffs:"Тарифы", csv_col_meter:"Счётчик", csv_col_unit:"Единица",
-    csv_col_price:"Цена (€/единица)", csv_col_price_ab:"Цена отдачи (€/единица)",
-    csv_col_base_fee:"Абонентская плата (€)", csv_col_base_fee_period:"Период абонентской платы",
-    github_link_title:"Исходный код на GitHub", github_footer_text:"Исходный код на GitHub"
   }
 };
 const LS_LANG = "lml_lang";
@@ -618,8 +533,9 @@ const CHART_COLOR_AB = "#00bfa5";
 const LS_DATA="lml_readings", LS_THEME="lml_theme", LS_UTIL="lml_util", LS_ACTIVE="lml_active",
       LS_UTILITIES="lml_utilities", LS_METERNR="lml_meternumbers", LS_BIDI="lml_bidirectional",
       LS_PRICES="lml_prices", LS_PRICES_AB="lml_prices_ab", LS_BASEFEE="lml_basefees",
-      LS_CONV_ENABLED="lml_conversion_enabled", LS_CONVERSION="lml_conversion";
-const LEGACY_LS_CUSTOM = "lml_custom_utilities"; // aus einer älteren Version dieser App
+      LS_CONV_ENABLED="lml_conversion_enabled", LS_CONVERSION="lml_conversion",
+      LS_AUTO_SNAPS="lml_auto_snapshots", LS_AUTO_DL="lml_auto_download";
+const LEGACY_LS_CUSTOM = "lml_custom_utilities";
 
 function seedDefaultUtilities(){
   return {
@@ -668,16 +584,18 @@ let bidirectional = JSON.parse(localStorage.getItem(LS_BIDI)) || [];
 let baseFees = JSON.parse(localStorage.getItem(LS_BASEFEE)) || {};
 let conversionEnabled = JSON.parse(localStorage.getItem(LS_CONV_ENABLED)) || [];
 let conversion = JSON.parse(localStorage.getItem(LS_CONVERSION)) || {};
+let autoDownloadEnabled = localStorage.getItem(LS_AUTO_DL) !== "false";
+let autoBackupTimer = null;
 
-function saveUtilities(){ localStorage.setItem(LS_UTILITIES, JSON.stringify(utilities)); scheduleGDriveAutoSave(); }
-function saveActiveKeys(){ localStorage.setItem(LS_ACTIVE, JSON.stringify(activeKeys)); scheduleGDriveAutoSave(); }
-function saveBidirectional(){ localStorage.setItem(LS_BIDI, JSON.stringify(bidirectional)); scheduleGDriveAutoSave(); }
-function saveMeterNumbers(){ localStorage.setItem(LS_METERNR, JSON.stringify(meterNumbers)); scheduleGDriveAutoSave(); }
-function savePrices(){ localStorage.setItem(LS_PRICES, JSON.stringify(prices)); scheduleGDriveAutoSave(); }
-function savePricesAb(){ localStorage.setItem(LS_PRICES_AB, JSON.stringify(pricesAb)); scheduleGDriveAutoSave(); }
-function saveBaseFees(){ localStorage.setItem(LS_BASEFEE, JSON.stringify(baseFees)); scheduleGDriveAutoSave(); }
-function saveConversionEnabled(){ localStorage.setItem(LS_CONV_ENABLED, JSON.stringify(conversionEnabled)); scheduleGDriveAutoSave(); }
-function saveConversionData(){ localStorage.setItem(LS_CONVERSION, JSON.stringify(conversion)); scheduleGDriveAutoSave(); }
+function saveUtilities(){ localStorage.setItem(LS_UTILITIES, JSON.stringify(utilities)); scheduleAutoBackup(); }
+function saveActiveKeys(){ localStorage.setItem(LS_ACTIVE, JSON.stringify(activeKeys)); scheduleAutoBackup(); }
+function saveBidirectional(){ localStorage.setItem(LS_BIDI, JSON.stringify(bidirectional)); scheduleAutoBackup(); }
+function saveMeterNumbers(){ localStorage.setItem(LS_METERNR, JSON.stringify(meterNumbers)); scheduleAutoBackup(); }
+function savePrices(){ localStorage.setItem(LS_PRICES, JSON.stringify(prices)); scheduleAutoBackup(); }
+function savePricesAb(){ localStorage.setItem(LS_PRICES_AB, JSON.stringify(pricesAb)); scheduleAutoBackup(); }
+function saveBaseFees(){ localStorage.setItem(LS_BASEFEE, JSON.stringify(baseFees)); scheduleAutoBackup(); }
+function saveConversionEnabled(){ localStorage.setItem(LS_CONV_ENABLED, JSON.stringify(conversionEnabled)); scheduleAutoBackup(); }
+function saveConversionData(){ localStorage.setItem(LS_CONVERSION, JSON.stringify(conversion)); scheduleAutoBackup(); }
 
 /* ---------- Hilfsfunktionen ---------- */
 function parseNumber(t){
@@ -694,6 +612,12 @@ function fmt(v, dec){
 function deDate(iso){
   const [y,m,d] = iso.split("-");
   return d + "." + m + "." + y;
+}
+function fmtTimestamp(iso){
+  const d = new Date(iso);
+  return d.toLocaleString(lang === "en" ? "en-GB" : "de-DE", {
+    day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"
+  });
 }
 function daysBetween(a,b){
   return Math.round((new Date(b) - new Date(a)) / 86400000);
@@ -718,6 +642,74 @@ function slugify(s){
     .replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
     .replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
   return s || "zaehler";
+}
+
+/* ---------- Automatische lokale Sicherung ---------- */
+function getAutoSnapshots(){
+  try { return JSON.parse(localStorage.getItem(LS_AUTO_SNAPS) || "[]"); }
+  catch(e){ return []; }
+}
+function performAutoBackup(){
+  const payload = buildBackupPayload();
+  const nowIso = new Date().toISOString();
+  const snaps = getAutoSnapshots();
+  snaps.unshift({ timestamp: nowIso, count: readings.length, payload });
+  try {
+    localStorage.setItem(LS_AUTO_SNAPS, JSON.stringify(snaps.slice(0, 5)));
+  } catch(e) {
+    // Falls localStorage voll ist, nur den neuesten Stand behalten
+    try { localStorage.setItem(LS_AUTO_SNAPS, JSON.stringify(snaps.slice(0, 1))); } catch(_) {}
+  }
+  renderAutoBackupUI();
+
+  if(autoDownloadEnabled && readings.length > 0){
+    const stamp = nowIso.slice(0,16).replace("T","_").replace(":","-");
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+    download(`LocalMeterLog-AutoBackup_${stamp}.json`, blob);
+  }
+}
+function scheduleAutoBackup(){
+  clearTimeout(autoBackupTimer);
+  autoBackupTimer = setTimeout(performAutoBackup, 1500);
+}
+function restoreSnapshot(index){
+  const snaps = getAutoSnapshots();
+  const snap = snaps[index];
+  if(!snap) return;
+  const ts = fmtTimestamp(snap.timestamp);
+  if(!confirm(t("confirm_restore_snap", {time: ts}))) return;
+  const result = applyBackupJSON(JSON.stringify(snap.payload), true);
+  if(result.ok){
+    setStatus(t("status_snap_restored", {time: ts}));
+  }
+}
+function renderAutoBackupUI(){
+  const snaps = getAutoSnapshots();
+  const metaEl = document.getElementById("autobackup_meta");
+  const listEl = document.getElementById("snap_list");
+  const badge = document.getElementById("backupbadge");
+  const badgeText = document.getElementById("backupbadgetext");
+
+  if(!snaps.length){
+    if(metaEl) metaEl.textContent = t("autobackup_meta_none");
+    if(listEl) listEl.innerHTML = "";
+    if(badge) badge.style.display = "none";
+    return;
+  }
+  const lastTime = fmtTimestamp(snaps[0].timestamp);
+  if(metaEl) metaEl.textContent = t("autobackup_meta_last", {time: lastTime});
+  if(badge && badgeText){
+    badge.style.display = "inline-flex";
+    badgeText.textContent = t("autobackup_badge", {time: lastTime});
+  }
+  if(listEl){
+    listEl.innerHTML = snaps.map((s, idx) => `
+      <div class="snap-item">
+        <span>${fmtTimestamp(s.timestamp)} · ${s.count} Einträge</span>
+        <button type="button" onclick="restoreSnapshot(${idx})">${t("autobackup_restore")}</button>
+      </div>
+    `).join("");
+  }
 }
 
 /* ---------- Filter-Logik ---------- */
@@ -795,7 +787,10 @@ function sanitize(raw){
   out.sort((a,b)=> a.datum < b.datum ? -1 : 1);
   return out;
 }
-function saveData(){ localStorage.setItem(LS_DATA, JSON.stringify(readings)); scheduleGDriveAutoSave(); }
+function saveData(skipAutoBackup){
+  localStorage.setItem(LS_DATA, JSON.stringify(readings));
+  if(!skipAutoBackup) scheduleAutoBackup();
+}
 function computePeriodValue(a,b){
   if(a === null || b === null || a === undefined || b === undefined) return {val:null, wechsel:false};
   if(b - a < 0) return {val:null, wechsel:true};
@@ -803,7 +798,7 @@ function computePeriodValue(a,b){
 }
 function computeConsumption(){
   const periods = [];
-  const lastSeen = {}; // key -> letzte Ablese-Zeile mit einem Wert für diesen Zähler
+  const lastSeen = {};
   if(readings.length){
     const first = readings[0];
     for(const k in utilities){
@@ -928,13 +923,13 @@ function renderSettings() {
   }
   html += `
     <div class="meterbox new">
-      <b style="font-size:.8rem;">${t('add_meter_title')}</b>
+      <b style="font-size:.82rem;">${t('add_meter_title')}</b>
       <input type="text" id="new_meter_name" placeholder="${t('meter_name_placeholder')}">
       <input type="text" id="new_meter_unit" placeholder="${t('meter_unit_placeholder')}">
       <label class="bidilabel">
         <input type="checkbox" id="new_meter_bidi"> ${t('bidi_checkbox_label')}
       </label>
-      <button type="button" class="btn secondary" style="margin-top:0;" onclick="addMeter()">${t('btn_add_meter')}</button>
+      <button type="button" class="btn secondary" onclick="addMeter()">${t('btn_add_meter')}</button>
     </div>
   `;
   container.innerHTML = html;
@@ -1064,7 +1059,7 @@ function resetAllData(){
   if(!confirm(t("confirm_reset_all"))) return;
   const keys = [LS_DATA, LS_THEME, LS_UTIL, LS_ACTIVE, LS_UTILITIES, LS_METERNR, LS_BIDI,
                 LS_PRICES, LS_PRICES_AB, LS_BASEFEE, LS_CONV_ENABLED, LS_CONVERSION,
-                LS_LANG, LEGACY_LS_CUSTOM];
+                LS_LANG, LS_AUTO_SNAPS, LS_AUTO_DL, LEGACY_LS_CUSTOM];
   keys.forEach(k => localStorage.removeItem(k));
   location.reload();
 }
@@ -1088,7 +1083,7 @@ function renderPrices() {
     const convUnit = cData.unit || "kWh";
     const priceUnit = convOn ? convUnit : u.einheit;
     html += `<div class="meterbox">
-      <b style="font-size:.82rem;">${label}</b>
+      <b style="font-size:.86rem;">${label}</b>
       <div>
         <label for="p_${k}">${label}${isBidi ? " " + t('word_bezug') : ""} (€/${priceUnit})</label>
         <input id="p_${k}" inputmode="decimal" placeholder="${t('price_placeholder')}" value="${val}" onchange="savePrice('${k}', this.value)">
@@ -1290,8 +1285,8 @@ function buildSeriesSvg(pts, color, X, Y){
   if(pts.length < 2) return "";
   const line = pts.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(1)+" "+Y(p.y).toFixed(1)).join(" ");
   const area = line + ` L${X(pts[pts.length-1].x).toFixed(1)} ${Y(0)} L${X(pts[0].x).toFixed(1)} ${Y(0)} Z`;
-  const dots = pts.map(p=>`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="3.2" fill="${color}"/>`).join("");
-  return `<path d="${area}" fill="${color}" opacity="0.13"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
+  const dots = pts.map(p=>`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="3.4" fill="${color}"/>`).join("");
+  return `<path d="${area}" fill="${color}" opacity="0.14"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
 }
 
 function renderChart(){
@@ -1311,7 +1306,7 @@ function renderChart(){
     return;
   }
 
-  const W=600, H=230, L=52, R=14, T=16, B=34;
+  const W=620, H=235, L=52, R=14, T=18, B=34;
   const allPts = ptsB.concat(ptsAb);
   const xmin = Math.min(...allPts.map(p=>p.x));
   const xmax = Math.max(...allPts.map(p=>p.x));
@@ -1328,8 +1323,8 @@ function renderChart(){
   let grid="", labels="";
   for(let v=step; v<=ymax; v+=step){
     const y = Y(v);
-    grid += `<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="${cGrid}" stroke-width="1"/>`;
-    labels += `<text x="${L-6}" y="${y+3}" text-anchor="end" font-size="10" fill="${cMut}">${fmt(v,0)}</text>`;
+    grid += `<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="${cGrid}" stroke-width="1" stroke-dasharray="3,3"/>`;
+    labels += `<text x="${L-8}" y="${y+3}" text-anchor="end" font-size="10" fill="${cMut}">${fmt(v,0)}</text>`;
   }
   const labelSrc = ptsB.length ? ptsB : ptsAb;
   const n = Math.min(6, labelSrc.length);
@@ -1349,7 +1344,7 @@ function renderChart(){
 
   box.innerHTML =
     `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-       <text x="${L}" y="11" font-size="11" font-weight="700" fill="${cMut}">${t('chart_title', {label: utilLabel(currentUtil), unit: meta.einheit})}</text>
+       <text x="${L}" y="12" font-size="11" font-weight="700" fill="${cMut}">${t('chart_title', {label: utilLabel(currentUtil), unit: meta.einheit})}</text>
        ${grid}
        ${seriesB}${seriesAb}${labels}${legend}
      </svg>`;
@@ -1463,143 +1458,6 @@ function tariffRows(){
   return rows;
 }
 
-/* ---------- Google Drive ---------- */
-const LS_GDRIVE_CLIENT_ID = "lml_gdrive_client_id", LS_GDRIVE_FILE_ID = "lml_gdrive_file_id",
-      LS_GDRIVE_AUTOSAVE = "lml_gdrive_autosave";
-const GDRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
-const GDRIVE_FILENAME = "LocalMeterLog-Sicherung.json";
-
-let gdriveClientId = localStorage.getItem(LS_GDRIVE_CLIENT_ID) || "";
-let gdriveFileId = localStorage.getItem(LS_GDRIVE_FILE_ID) || null;
-let gdriveAutoSave = localStorage.getItem(LS_GDRIVE_AUTOSAVE) === "true";
-let gdriveAccessToken = null;
-let gdriveTokenClient = null;
-let gdriveAutoSaveTimer = null;
-
-function updateGDriveUI(){
-  const el = document.getElementById("gdrive_status");
-  if(el) el.textContent = gdriveAccessToken ? t("gdrive_status_connected") : t("gdrive_status_disconnected");
-}
-
-function initGoogleDriveClient(){
-  if(!(window.google && google.accounts && google.accounts.oauth2)) return false;
-  if(!gdriveClientId) return false;
-  gdriveTokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: gdriveClientId,
-    scope: GDRIVE_SCOPE,
-    callback: (resp) => {
-      if(resp.error){ setStatus(t("status_gdrive_auth_error")); return; }
-      gdriveAccessToken = resp.access_token;
-      updateGDriveUI();
-      setStatus(t("status_gdrive_connected"));
-    }
-  });
-  return true;
-}
-
-function connectGoogleDrive(){
-  const idInput = (document.getElementById("gdrive_client_id").value || "").trim();
-  if(!idInput){ setStatus(t("status_gdrive_need_client_id")); return; }
-  gdriveClientId = idInput;
-  localStorage.setItem(LS_GDRIVE_CLIENT_ID, gdriveClientId);
-  if(!gdriveTokenClient && !initGoogleDriveClient()){
-    setStatus(t("status_gdrive_lib_not_ready"));
-    return;
-  }
-  gdriveTokenClient.requestAccessToken({prompt: gdriveAccessToken ? "" : "consent"});
-}
-
-function disconnectGoogleDrive(){
-  if(gdriveAccessToken && window.google && google.accounts && google.accounts.oauth2){
-    google.accounts.oauth2.revoke(gdriveAccessToken, () => {});
-  }
-  gdriveAccessToken = null;
-  updateGDriveUI();
-  setStatus(t("status_gdrive_disconnected_msg"));
-}
-
-async function gdriveFindFile(){
-  const q = encodeURIComponent(`name='${GDRIVE_FILENAME}' and trashed=false`);
-  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name)`, {
-    headers: {Authorization: "Bearer " + gdriveAccessToken}
-  });
-  if(res.status === 401) throw {expired:true};
-  if(!res.ok) throw new Error("list " + res.status);
-  const data = await res.json();
-  return (data.files && data.files[0]) ? data.files[0] : null;
-}
-
-async function saveToGoogleDrive(){
-  if(!gdriveAccessToken){ setStatus(t("status_gdrive_not_connected")); return; }
-  try{
-    let fileId = gdriveFileId;
-    if(!fileId){
-      const existing = await gdriveFindFile();
-      if(existing) fileId = existing.id;
-    }
-    const content = JSON.stringify(buildBackupPayload(), null, 2);
-    const metadata = {name: GDRIVE_FILENAME, mimeType: "application/json"};
-    const boundary = "-------localmeterlog" + Date.now();
-    const body =
-      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
-      `--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n--${boundary}--`;
-    const url = fileId
-      ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`
-      : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
-    const res = await fetch(url, {
-      method: fileId ? "PATCH" : "POST",
-      headers: {Authorization: "Bearer " + gdriveAccessToken, "Content-Type": `multipart/related; boundary=${boundary}`},
-      body
-    });
-    if(res.status === 401){ gdriveAccessToken = null; updateGDriveUI(); setStatus(t("status_gdrive_expired")); return; }
-    if(!res.ok) throw new Error("upload " + res.status);
-    const data = await res.json();
-    gdriveFileId = data.id;
-    localStorage.setItem(LS_GDRIVE_FILE_ID, gdriveFileId);
-    setStatus(t("status_gdrive_saved"));
-    flashButton("gdrivesavebtn");
-  }catch(e){
-    if(e && e.expired){ gdriveAccessToken = null; updateGDriveUI(); setStatus(t("status_gdrive_expired")); return; }
-    setStatus(t("status_gdrive_error") + " " + (e.message || e));
-  }
-}
-
-async function loadFromGoogleDrive(){
-  if(!gdriveAccessToken){ setStatus(t("status_gdrive_not_connected")); return; }
-  try{
-    let fileId = gdriveFileId;
-    if(!fileId){
-      const existing = await gdriveFindFile();
-      if(!existing){ setStatus(t("status_gdrive_no_file")); return; }
-      fileId = existing.id;
-      gdriveFileId = fileId;
-      localStorage.setItem(LS_GDRIVE_FILE_ID, fileId);
-    }
-    const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
-      headers: {Authorization: "Bearer " + gdriveAccessToken}
-    });
-    if(res.status === 401){ gdriveAccessToken = null; updateGDriveUI(); setStatus(t("status_gdrive_expired")); return; }
-    if(!res.ok) throw new Error("download " + res.status);
-    const text = await res.text();
-    const result = applyBackupJSON(text);
-    if(!result.ok){
-      alert(result.error === "invalid_json" ? t("status_backup_invalid_json") : t("status_backup_no_entries"));
-      return;
-    }
-    setStatus(t("status_gdrive_loaded") + " (" + t("status_import_done", {added: result.added}) +
-               (result.replaced ? t("status_import_replaced_suffix", {replaced: result.replaced}) : ".") + ")");
-    flashButton("gdriveloadbtn");
-  }catch(e){
-    setStatus(t("status_gdrive_error") + " " + (e.message || e));
-  }
-}
-
-function scheduleGDriveAutoSave(){
-  if(!gdriveAutoSave || !gdriveAccessToken) return;
-  clearTimeout(gdriveAutoSaveTimer);
-  gdriveAutoSaveTimer = setTimeout(saveToGoogleDrive, 2000);
-}
-
 /* ---------- Export / Import ---------- */
 function download(name, blob){
   const a = document.createElement("a");
@@ -1618,7 +1476,7 @@ function exportBackup(){
   setStatus(t("status_backup_created"));
   flashButton("backupbtn");
 }
-function applyBackupJSON(text){
+function applyBackupJSON(text, skipAutoBackup){
   let raw;
   try{ raw = JSON.parse(text); }
   catch(e){ return {ok:false, error:"invalid_json"}; }
@@ -1644,8 +1502,15 @@ function applyBackupJSON(text){
     conversion = Object.assign({}, conversion, settings.conversion || {});
     conversionEnabled = Array.from(new Set([...conversionEnabled, ...(settings.conversionEnabled || [])]));
     if(Array.isArray(settings.activeKeys)) activeKeys = Array.from(new Set([...activeKeys, ...settings.activeKeys.filter(k => utilities[k])]));
-    saveUtilities(); saveMeterNumbers(); saveBidirectional(); savePrices(); savePricesAb(); saveBaseFees(); saveActiveKeys();
-    saveConversionEnabled(); saveConversionData();
+    localStorage.setItem(LS_UTILITIES, JSON.stringify(utilities));
+    localStorage.setItem(LS_METERNR, JSON.stringify(meterNumbers));
+    localStorage.setItem(LS_BIDI, JSON.stringify(bidirectional));
+    localStorage.setItem(LS_PRICES, JSON.stringify(prices));
+    localStorage.setItem(LS_PRICES_AB, JSON.stringify(pricesAb));
+    localStorage.setItem(LS_BASEFEE, JSON.stringify(baseFees));
+    localStorage.setItem(LS_ACTIVE, JSON.stringify(activeKeys));
+    localStorage.setItem(LS_CONV_ENABLED, JSON.stringify(conversionEnabled));
+    localStorage.setItem(LS_CONVERSION, JSON.stringify(conversion));
     updateActiveUtilities();
     if (!activeKeys.includes(currentUtil)) {
       currentUtil = activeKeys[0];
@@ -1662,14 +1527,14 @@ function applyBackupJSON(text){
     else { readings.push(n); added++; }
   }
   readings.sort((a,b)=> a.datum < b.datum ? -1 : 1);
-  saveData();
+  saveData(skipAutoBackup);
   renderSettings(); renderPrices(); renderFormInputs(); renderAll();
   return {ok:true, added, replaced};
 }
 function importBackup(file){
   const fr = new FileReader();
   fr.onload = () => {
-    const result = applyBackupJSON(fr.result);
+    const result = applyBackupJSON(fr.result, false);
     if(!result.ok){
       alert(result.error === "invalid_json" ? t("status_backup_invalid_json") : t("status_backup_no_entries"));
       return;
@@ -1765,7 +1630,7 @@ function setLanguage(l){
   lang = l;
   localStorage.setItem(LS_LANG, lang);
   applyStaticTranslations();
-  renderSettings(); renderPrices(); renderFormInputs(); renderAll();
+  renderSettings(); renderPrices(); renderFormInputs(); renderAutoBackupUI(); renderAll();
 }
 
 /* ---------- Start ------------ */
@@ -1773,17 +1638,12 @@ document.getElementById("form").addEventListener("submit", addReading);
 document.getElementById("themebtn").addEventListener("click", toggleTheme);
 document.getElementById("resetallbtn").addEventListener("click", resetAllData);
 
-document.getElementById("gdriveconnectbtn").addEventListener("click", connectGoogleDrive);
-document.getElementById("gdrivesavebtn").addEventListener("click", saveToGoogleDrive);
-document.getElementById("gdriveloadbtn").addEventListener("click", loadFromGoogleDrive);
-document.getElementById("gdrivedisconnectbtn").addEventListener("click", disconnectGoogleDrive);
-document.getElementById("gdrive_client_id").value = gdriveClientId;
-document.getElementById("gdrive_autosave_toggle").checked = gdriveAutoSave;
-document.getElementById("gdrive_autosave_toggle").addEventListener("change", function(){
-  gdriveAutoSave = this.checked;
-  localStorage.setItem(LS_GDRIVE_AUTOSAVE, gdriveAutoSave ? "true" : "false");
+const autoDlEl = document.getElementById("autobackup_download_toggle");
+autoDlEl.checked = autoDownloadEnabled;
+autoDlEl.addEventListener("change", function(){
+  autoDownloadEnabled = this.checked;
+  localStorage.setItem(LS_AUTO_DL, autoDownloadEnabled ? "true" : "false");
 });
-updateGDriveUI();
 
 document.getElementById("langsel").value = lang;
 document.getElementById("langsel").addEventListener("change", function(){ setLanguage(this.value); });
@@ -1827,6 +1687,7 @@ renderPrices();
 renderFormInputs();
 loadData();
 applyTheme(localStorage.getItem(LS_THEME) || "system");
+renderAutoBackupUI();
 renderAll();
 </script>
 </body>
